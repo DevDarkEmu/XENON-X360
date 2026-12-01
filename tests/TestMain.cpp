@@ -439,7 +439,7 @@ bool testXor() {
     return true;
 }
 
-// NOVOS TESTES DE DESVIO
+// TESTES DE DESVIO
 
 bool testBranchB() {
     Xenon::CpuState cpu;
@@ -465,7 +465,6 @@ bool testBranchBC() {
     cpu.pc = 0x2000;
     cpu.cr = 0x80000000;
 
-    // BO=12: testa CR[BI] como verdadeiro.
     uint32_t instruction =
         (16u << 26) |
         (12u << 21) |
@@ -476,7 +475,6 @@ bool testBranchBC() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.pc == 0x2008);
 
-    // Agora a condição CR será falsa.
     cpu.pc = 0x3000;
     cpu.cr = 0;
 
@@ -495,7 +493,6 @@ bool testBranchBclr() {
     cpu.pc = 0x4000;
     cpu.lr = 0x1237;
 
-    // BO=20: não testa CTR nem CR.
     uint32_t instruction =
         (19u << 26) |
         (20u << 21) |
@@ -516,7 +513,6 @@ bool testBranchBcctr() {
     cpu.pc = 0x5000;
     cpu.ctr = 0x2347;
 
-    // BO=20: não testa nem decrementa CTR.
     uint32_t instruction =
         (19u << 26) |
         (20u << 21) |
@@ -537,7 +533,6 @@ bool testBranchLink() {
 
     cpu.pc = 0x6000;
 
-    // B com LK=1 e deslocamento de 8 bytes.
     uint32_t instruction =
         (18u << 26) |
         8u |
@@ -548,6 +543,143 @@ bool testBranchLink() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.pc == 0x6008);
     CHECK(cpu.lr == 0x6004);
+
+    return true;
+}
+
+// NOVOS TESTES: CTR E CR
+
+bool testBranchCtrNonZero() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x7000;
+    cpu.ctr = 2;
+
+    // BO=16: ignora CR e testa CTR != 0.
+    // O CTR deve ser decrementado antes do teste.
+    uint32_t instruction =
+        (16u << 26) |
+        (16u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.ctr == 1);
+    CHECK(cpu.pc == 0x7008);
+
+    return true;
+}
+
+bool testBranchCtrZero() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x8000;
+    cpu.ctr = 1;
+
+    // BO=18: ignora CR e testa CTR == 0.
+    // O CTR passa de 1 para 0.
+    uint32_t instruction =
+        (16u << 26) |
+        (18u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.ctr == 0);
+    CHECK(cpu.pc == 0x8008);
+
+    return true;
+}
+
+bool testBranchCtrZeroNotTaken() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x9000;
+    cpu.ctr = 2;
+
+    // BO=18: após decrementar, CTR fica diferente de zero.
+    // Portanto, o desvio não deve acontecer.
+    uint32_t instruction =
+        (16u << 26) |
+        (18u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.ctr == 1);
+    CHECK(cpu.pc == 0x9004);
+
+    return true;
+}
+
+bool testBranchCrFalse() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0xA000;
+    cpu.cr = 0;
+
+    // BO=4: testa CR[BI] como falso e ignora CTR.
+    uint32_t instruction =
+        (16u << 26) |
+        (4u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0xA008);
+
+    // Agora CR[BI] será verdadeiro.
+    cpu.pc = 0xB000;
+    cpu.cr = 0x80000000;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0xB004);
+
+    return true;
+}
+
+bool testBranchCombinedCtrCr() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0xC000;
+    cpu.ctr = 2;
+    cpu.cr = 0x80000000;
+
+    // BO=8: testa CR verdadeiro e CTR diferente de zero.
+    // O CTR deve ser decrementado.
+    uint32_t instruction =
+        (16u << 26) |
+        (8u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.ctr == 1);
+    CHECK(cpu.pc == 0xC008);
+
+    // CR falso: o desvio não acontece.
+    // O CTR ainda deve ser decrementado.
+    cpu.pc = 0xD000;
+    cpu.ctr = 2;
+    cpu.cr = 0;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.ctr == 1);
+    CHECK(cpu.pc == 0xD004);
 
     return true;
 }
@@ -588,6 +720,12 @@ int main() {
     RUN_TEST(testBranchBclr, "PowerPC BCLR");
     RUN_TEST(testBranchBcctr, "PowerPC BCCTR");
     RUN_TEST(testBranchLink, "PowerPC Branch Link");
+
+    RUN_TEST(testBranchCtrNonZero, "Branch CTR Non-Zero");
+    RUN_TEST(testBranchCtrZero, "Branch CTR Zero");
+    RUN_TEST(testBranchCtrZeroNotTaken, "Branch CTR Zero Not Taken");
+    RUN_TEST(testBranchCrFalse, "Branch CR False");
+    RUN_TEST(testBranchCombinedCtrCr, "Branch Combined CTR and CR");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
