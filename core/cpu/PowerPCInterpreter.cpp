@@ -42,8 +42,11 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 31: {
-            const uint32_t rb = (instruction >> 11) & 0x1F;
-            const uint32_t xo = (instruction >> 1) & 0x3FF;
+            const uint32_t rb =
+                (instruction >> 11) & 0x1F;
+
+            const uint32_t xo =
+                (instruction >> 1) & 0x3FF;
 
             const uint32_t a =
                 static_cast<uint32_t>(cpu.gpr[ra]);
@@ -52,6 +55,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 static_cast<uint32_t>(cpu.gpr[rb]);
 
             switch (xo) {
+
                 case 0: {
                     // CMP: comparação de 32 bits
                     const uint32_t bf =
@@ -60,7 +64,6 @@ CpuStepResult PowerPCInterpreter::execute(
                     const uint32_t length =
                         (instruction >> 21) & 0x01;
 
-                    // Comparação de 64 bits ainda não implementada.
                     if (length != 0) {
                         return CpuStepResult::UnsupportedInstruction;
                     }
@@ -122,24 +125,27 @@ CpuStepResult PowerPCInterpreter::execute(
 
                 case 444: {
                     // OR: RA = RS | RB
-                    cpu.gpr[ra] = a | b;
+                    const uint32_t source =
+                        static_cast<uint32_t>(cpu.gpr[rt]);
+
+                    cpu.gpr[ra] = source | b;
                     break;
                 }
 
                 case 266: {
-                    // ADD
+                    // ADD: RT = RA + RB
                     cpu.gpr[rt] = a + b;
                     break;
                 }
 
                 case 40: {
-                    // SUBF
+                    // SUBF: RT = RB - RA
                     cpu.gpr[rt] = b - a;
                     break;
                 }
 
                 case 235: {
-                    // MULLW
+                    // MULLW: multiplicação de 32 bits
                     cpu.gpr[rt] = a * b;
                     break;
                 }
@@ -192,8 +198,9 @@ CpuStepResult PowerPCInterpreter::execute(
     uint32_t value = 0;
 
     switch (opcode) {
+
         case 32: {
-            // LWZ
+            // LWZ: leitura de memória
             if (!memory.read32(address, value)) {
                 return CpuStepResult::MemoryAccessError;
             }
@@ -205,7 +212,7 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 36: {
-            // STW
+            // STW: escrita na memória
             value = static_cast<uint32_t>(cpu.gpr[rt]);
 
             if (!memory.write32(address, value)) {
