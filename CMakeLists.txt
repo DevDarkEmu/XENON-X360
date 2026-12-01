@@ -25,7 +25,6 @@ target_compile_options(xenon_core PRIVATE
 
 enable_testing()
 
-# Testes do interpretador.
 add_executable(xenon_tests
     tests/TestMain.cpp
 )
@@ -39,7 +38,6 @@ add_test(
     COMMAND xenon_tests
 )
 
-# Testes do decodificador PowerPC.
 add_executable(xenon_decoder_tests
     tests/PowerPCDecoderTests.cpp
 )
