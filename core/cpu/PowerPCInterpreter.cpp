@@ -15,7 +15,6 @@ CpuStepResult PowerPCInterpreter::execute(
         static_cast<int16_t>(instruction & 0xFFFF);
 
     // Avalia as condições de desvio PowerPC.
-    // decrementCtr controla se o CTR deve ser decrementado.
     const auto branchCondition =
         [&cpu, instruction](bool decrementCtr) -> bool {
 
@@ -28,29 +27,49 @@ CpuStepResult PowerPCInterpreter::execute(
             bool ctrOk = true;
             bool conditionOk = true;
 
+            // BO[2]: determina se o CTR deve ser ignorado.
+            const bool ignoreCtr =
+                (bo & 0x04) != 0;
+
+            // BO[0]: determina se o CR deve ser ignorado.
+            const bool ignoreCr =
+                (bo & 0x10) != 0;
+
             // Teste do contador CTR.
-            if ((bo & 0x04) == 0) {
+            if (!ignoreCtr) {
+
                 if (decrementCtr) {
                     cpu.ctr -= 1;
                 }
 
-                const bool ctrNonZero = cpu.ctr != 0;
-                const bool expected =
+                const bool ctrNonZero =
+                    cpu.ctr != 0;
+
+                // BO[3]: determina a condição esperada do CTR.
+                const bool expectCtrZero =
                     (bo & 0x02) != 0;
 
-                ctrOk = ctrNonZero != expected;
+                ctrOk =
+                    ctrNonZero != expectCtrZero;
             }
 
             // Teste do registrador CR.
-            if ((bo & 0x10) == 0) {
-                const uint32_t crBit =
-                    (cpu.cr >> (31 - bi)) & 1;
+            if (!ignoreCr) {
 
-                const bool expected =
+                // Cada campo do CR possui quatro bits.
+                // BI seleciona um bit específico.
+                const uint32_t crMask =
+                    1u << (31u - bi);
+
+                const bool crBit =
+                    (cpu.cr & crMask) != 0;
+
+                // BO[1]: valor esperado do bit CR.
+                const bool expectCr =
                     (bo & 0x08) != 0;
 
                 conditionOk =
-                    (crBit != 0) == expected;
+                    crBit == expectCr;
             }
 
             return ctrOk && conditionOk;
@@ -68,6 +87,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 base + static_cast<uint32_t>(immediate);
 
             cpu.pc += 4;
+
             return CpuStepResult::Executed;
         }
 
@@ -81,6 +101,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 static_cast<uint32_t>(cpu.gpr[source]) | value;
 
             cpu.pc += 4;
+
             return CpuStepResult::Executed;
         }
 
@@ -89,7 +110,6 @@ CpuStepResult PowerPCInterpreter::execute(
             uint32_t displacement =
                 instruction & 0x03FFFFFC;
 
-            // Extensão de sinal de 26 bits.
             if (displacement & 0x02000000) {
                 displacement |= 0xFC000000;
             }
@@ -123,7 +143,6 @@ CpuStepResult PowerPCInterpreter::execute(
             uint32_t displacement =
                 instruction & 0x0000FFFC;
 
-            // Extensão de sinal de 16 bits.
             if (displacement & 0x00008000) {
                 displacement |= 0xFFFF0000;
             }
@@ -140,6 +159,7 @@ CpuStepResult PowerPCInterpreter::execute(
             const uint32_t oldPc = cpu.pc;
 
             if (branchCondition(true)) {
+
                 const uint32_t target = absolute
                     ? static_cast<uint32_t>(offset)
                     : oldPc + static_cast<uint32_t>(offset);
@@ -149,6 +169,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 cpu.pc = target;
+
             } else {
                 cpu.pc = oldPc + 4;
             }
@@ -156,6 +177,7 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // Desvios especiais.
         case 19: {
             const uint32_t xo =
                 (instruction >> 1) & 0x3FF;
@@ -165,17 +187,21 @@ CpuStepResult PowerPCInterpreter::execute(
 
             const uint32_t oldPc = cpu.pc;
 
-            // BCLR: desvio usando o registrador LR.
+            // BCLR: desvio utilizando LR.
             if (xo == 16) {
+
+                // Captura o destino antes de atualizar LR.
                 const uint32_t target =
                     static_cast<uint32_t>(cpu.lr) & ~0x03u;
 
                 if (branchCondition(true)) {
+
                     if (link) {
                         cpu.lr = oldPc + 4;
                     }
 
                     cpu.pc = target;
+
                 } else {
                     cpu.pc = oldPc + 4;
                 }
@@ -183,8 +209,9 @@ CpuStepResult PowerPCInterpreter::execute(
                 return CpuStepResult::Executed;
             }
 
-            // BCCTR: desvio usando o registrador CTR.
+            // BCCTR: desvio utilizando CTR.
             if (xo == 528) {
+
                 const uint32_t bo =
                     (instruction >> 21) & 0x1F;
 
@@ -197,11 +224,13 @@ CpuStepResult PowerPCInterpreter::execute(
                     static_cast<uint32_t>(cpu.ctr) & ~0x03u;
 
                 if (branchCondition(false)) {
+
                     if (link) {
                         cpu.lr = oldPc + 4;
                     }
 
                     cpu.pc = target;
+
                 } else {
                     cpu.pc = oldPc + 4;
                 }
@@ -212,6 +241,7 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::UnsupportedInstruction;
         }
 
+        // Instruções do grupo X-form.
         case 31: {
             const uint32_t rb =
                 (instruction >> 11) & 0x1F;
@@ -228,7 +258,7 @@ CpuStepResult PowerPCInterpreter::execute(
             switch (xo) {
 
                 case 0: {
-                    // CMP: comparação de 32 bits
+                    // CMP: comparação de 32 bits.
                     const uint32_t bf =
                         (instruction >> 23) & 0x07;
 
@@ -255,8 +285,11 @@ CpuStepResult PowerPCInterpreter::execute(
                         result = 0x2;
                     }
 
-                    const uint32_t shift = 28 - (bf * 4);
-                    const uint32_t mask = 0xF << shift;
+                    const uint32_t shift =
+                        28 - (bf * 4);
+
+                    const uint32_t mask =
+                        0xF << shift;
 
                     const uint32_t so =
                         (cpu.xer >> 31) & 1;
@@ -271,7 +304,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 24: {
-                    // SLW: RA = RS << RB
+                    // SLW: RA = RS << RB.
                     const uint32_t source =
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
@@ -286,7 +319,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 28: {
-                    // AND: RA = RS & RB
+                    // AND: RA = RS & RB.
                     const uint32_t source =
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
@@ -296,7 +329,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 316: {
-                    // XOR: RA = RS ^ RB
+                    // XOR: RA = RS ^ RB.
                     const uint32_t source =
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
@@ -306,7 +339,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 444: {
-                    // OR: RA = RS | RB
+                    // OR: RA = RS | RB.
                     const uint32_t source =
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
@@ -316,28 +349,28 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 266: {
-                    // ADD: RT = RA + RB
+                    // ADD: RT = RA + RB.
                     cpu.gpr[rt] = a + b;
 
                     break;
                 }
 
                 case 40: {
-                    // SUBF: RT = RB - RA
+                    // SUBF: RT = RB - RA.
                     cpu.gpr[rt] = b - a;
 
                     break;
                 }
 
                 case 235: {
-                    // MULLW: multiplicação de 32 bits
+                    // MULLW: multiplicação de 32 bits.
                     cpu.gpr[rt] = a * b;
 
                     break;
                 }
 
                 case 536: {
-                    // SRW: RA = RS >> RB
+                    // SRW: RA = RS >> RB.
                     const uint32_t source =
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
@@ -356,6 +389,7 @@ CpuStepResult PowerPCInterpreter::execute(
             }
 
             cpu.pc += 4;
+
             return CpuStepResult::Executed;
         }
 
@@ -364,15 +398,20 @@ CpuStepResult PowerPCInterpreter::execute(
     }
 }
 
+// Execução de instruções que utilizam memória.
 CpuStepResult PowerPCInterpreter::execute(
     CpuState& cpu,
     Memory& memory,
     uint32_t instruction
 ) const {
+
     const uint32_t opcode = instruction >> 26;
 
-    const uint32_t rt = (instruction >> 21) & 0x1F;
-    const uint32_t ra = (instruction >> 16) & 0x1F;
+    const uint32_t rt =
+        (instruction >> 21) & 0x1F;
+
+    const uint32_t ra =
+        (instruction >> 16) & 0x1F;
 
     const int32_t displacement =
         static_cast<int16_t>(instruction & 0xFFFF);
@@ -389,7 +428,7 @@ CpuStepResult PowerPCInterpreter::execute(
     switch (opcode) {
 
         case 32: {
-            // LWZ: leitura de memória
+            // LWZ: leitura de memória.
             if (!memory.read32(address, value)) {
                 return CpuStepResult::MemoryAccessError;
             }
@@ -401,7 +440,7 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 36: {
-            // STW: escrita na memória
+            // STW: escrita na memória.
             value = static_cast<uint32_t>(cpu.gpr[rt]);
 
             if (!memory.write32(address, value)) {
