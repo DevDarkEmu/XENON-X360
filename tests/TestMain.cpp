@@ -547,7 +547,7 @@ bool testBranchLink() {
     return true;
 }
 
-// NOVOS TESTES: CTR E CR
+// TESTES DE CTR E CR
 
 bool testBranchCtrNonZero() {
     Xenon::CpuState cpu;
@@ -556,8 +556,6 @@ bool testBranchCtrNonZero() {
     cpu.pc = 0x7000;
     cpu.ctr = 2;
 
-    // BO=16: ignora CR e testa CTR != 0.
-    // O CTR deve ser decrementado antes do teste.
     uint32_t instruction =
         (16u << 26) |
         (16u << 21) |
@@ -579,8 +577,6 @@ bool testBranchCtrZero() {
     cpu.pc = 0x8000;
     cpu.ctr = 1;
 
-    // BO=18: ignora CR e testa CTR == 0.
-    // O CTR passa de 1 para 0.
     uint32_t instruction =
         (16u << 26) |
         (18u << 21) |
@@ -602,8 +598,6 @@ bool testBranchCtrZeroNotTaken() {
     cpu.pc = 0x9000;
     cpu.ctr = 2;
 
-    // BO=18: após decrementar, CTR fica diferente de zero.
-    // Portanto, o desvio não deve acontecer.
     uint32_t instruction =
         (16u << 26) |
         (18u << 21) |
@@ -625,7 +619,6 @@ bool testBranchCrFalse() {
     cpu.pc = 0xA000;
     cpu.cr = 0;
 
-    // BO=4: testa CR[BI] como falso e ignora CTR.
     uint32_t instruction =
         (16u << 26) |
         (4u << 21) |
@@ -636,7 +629,6 @@ bool testBranchCrFalse() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.pc == 0xA008);
 
-    // Agora CR[BI] será verdadeiro.
     cpu.pc = 0xB000;
     cpu.cr = 0x80000000;
 
@@ -656,8 +648,6 @@ bool testBranchCombinedCtrCr() {
     cpu.ctr = 2;
     cpu.cr = 0x80000000;
 
-    // BO=8: testa CR verdadeiro e CTR diferente de zero.
-    // O CTR deve ser decrementado.
     uint32_t instruction =
         (16u << 26) |
         (8u << 21) |
@@ -669,8 +659,6 @@ bool testBranchCombinedCtrCr() {
     CHECK(cpu.ctr == 1);
     CHECK(cpu.pc == 0xC008);
 
-    // CR falso: o desvio não acontece.
-    // O CTR ainda deve ser decrementado.
     cpu.pc = 0xD000;
     cpu.ctr = 2;
     cpu.cr = 0;
@@ -680,6 +668,151 @@ bool testBranchCombinedCtrCr() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.ctr == 1);
     CHECK(cpu.pc == 0xD004);
+
+    return true;
+}
+
+// NOVOS TESTES: ATUALIZACAO AUTOMATICA DO CR0
+
+bool testCr0Negative() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[4] = 0xFFFFFFFFu;
+    cpu.gpr[5] = 0;
+    cpu.pc = 0xE000;
+    cpu.cr = 0x01234567;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (4u << 16) |
+        (5u << 11) |
+        (266u << 1) |
+        1u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[3] == 0xFFFFFFFFu);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x8);
+    CHECK((cpu.cr & 0x0FFFFFFFu) == 0x01234567);
+    CHECK(cpu.pc == 0xE004);
+
+    return true;
+}
+
+bool testCr0Positive() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0x10;
+    cpu.gpr[7] = 0x01;
+    cpu.pc = 0xF000;
+    cpu.cr = 0x01234567;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (444u << 1) |
+        1u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0x11);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x4);
+    CHECK((cpu.cr & 0x0FFFFFFFu) == 0x01234567);
+    CHECK(cpu.pc == 0xF004);
+
+    return true;
+}
+
+bool testCr0Zero() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0xF0;
+    cpu.gpr[7] = 0x0F;
+    cpu.pc = 0x10000;
+    cpu.cr = 0x01234567;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (28u << 1) |
+        1u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x2);
+    CHECK((cpu.cr & 0x0FFFFFFFu) == 0x01234567);
+    CHECK(cpu.pc == 0x10004);
+
+    return true;
+}
+
+bool testCr0SummaryOverflow() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 1;
+    cpu.gpr[7] = 0;
+    cpu.xer = 0x80000000u;
+    cpu.pc = 0x11000;
+    cpu.cr = 0x01234567;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (444u << 1) |
+        1u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 1);
+
+    // GT + SO = 0x5.
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x5);
+
+    CHECK((cpu.cr & 0x0FFFFFFFu) == 0x01234567);
+    CHECK(cpu.pc == 0x11004);
+
+    return true;
+}
+
+bool testCr0WithoutRecord() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0xF0;
+    cpu.gpr[7] = 0x0F;
+    cpu.cr = 0xA1234567;
+    cpu.pc = 0x12000;
+
+    // AND sem Rc: bit 0 permanece desligado.
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (28u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0);
+    CHECK(cpu.cr == 0xA1234567);
+    CHECK(cpu.pc == 0x12004);
 
     return true;
 }
@@ -726,6 +859,12 @@ int main() {
     RUN_TEST(testBranchCtrZeroNotTaken, "Branch CTR Zero Not Taken");
     RUN_TEST(testBranchCrFalse, "Branch CR False");
     RUN_TEST(testBranchCombinedCtrCr, "Branch Combined CTR and CR");
+
+    RUN_TEST(testCr0Negative, "CR0 Negative");
+    RUN_TEST(testCr0Positive, "CR0 Positive");
+    RUN_TEST(testCr0Zero, "CR0 Zero");
+    RUN_TEST(testCr0SummaryOverflow, "CR0 Summary Overflow");
+    RUN_TEST(testCr0WithoutRecord, "CR0 Without Record");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
