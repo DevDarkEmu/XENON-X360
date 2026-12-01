@@ -2,25 +2,36 @@ name: XENON X360 Build
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build C++ Core
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Install CMake
-        run: sudo apt-get update && sudo apt-get install -y cmake g++
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
 
-      - name: Configure
+      - name: Show Compiler Version
+        run: |
+          cmake --version
+          g++ --version
+
+      - name: Configure Project
         run: cmake -S . -B build
 
-      - name: Compile
+      - name: Compile XENON X360
         run: cmake --build build --parallel 2
+
+      - name: Build Completed
+        run: echo "XENON X360 C++ Core compiled successfully!"
