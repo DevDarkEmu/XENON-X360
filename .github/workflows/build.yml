@@ -1,3 +1,4 @@
+
 name: XENON X360 Build
 
 on:
@@ -12,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build C++ Core
+    name: Build and Test C++ Core
     runs-on: ubuntu-latest
 
     steps:
@@ -21,7 +22,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git init --object-format=sha256
-
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
 
           AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
@@ -48,5 +48,8 @@ jobs:
       - name: Compile XENON X360
         run: cmake --build build --parallel 2
 
+      - name: Run Automated Tests
+        run: ctest --test-dir build --output-on-failure
+
       - name: Build Completed
-        run: echo "XENON X360 C++ Core compiled successfully!"
+        run: echo "XENON X360 Build and Tests completed successfully!"
