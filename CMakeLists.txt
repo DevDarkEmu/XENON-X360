@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(xenon_core STATIC
     core/cpu/PowerPCInterpreter.cpp
+    core/cpu/PowerPCDecoder.cpp
     core/memory/Memory.cpp
 )
 
@@ -24,6 +25,7 @@ target_compile_options(xenon_core PRIVATE
 
 enable_testing()
 
+# Testes do interpretador.
 add_executable(xenon_tests
     tests/TestMain.cpp
 )
@@ -35,4 +37,18 @@ target_link_libraries(xenon_tests PRIVATE
 add_test(
     NAME XENON_Core_Tests
     COMMAND xenon_tests
+)
+
+# Testes do decodificador PowerPC.
+add_executable(xenon_decoder_tests
+    tests/PowerPCDecoderTests.cpp
+)
+
+target_link_libraries(xenon_decoder_tests PRIVATE
+    xenon_core
+)
+
+add_test(
+    NAME XENON_Decoder_Tests
+    COMMAND xenon_decoder_tests
 )
