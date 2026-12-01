@@ -1,8 +1,9 @@
-
 name: XENON X360 Build
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -15,11 +16,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Checkout Repository (SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256
+
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
+
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --no-tags origin refs/heads/main
+
+          git checkout -B main FETCH_HEAD
+
+          git rev-parse --show-object-format
 
       - name: Install Dependencies
         run: |
