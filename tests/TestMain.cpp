@@ -333,7 +333,6 @@ bool testCmp() {
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(((cpu.cr >> 28) & 0xF) == 0x2);
-
     CHECK(cpu.pc == 0xB00C);
 
     return true;
@@ -365,7 +364,6 @@ bool testSlw() {
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0);
-
     CHECK(cpu.pc == 0xC008);
 
     return true;
@@ -397,7 +395,6 @@ bool testSrw() {
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0);
-
     CHECK(cpu.pc == 0xD008);
 
     return true;
@@ -461,8 +458,7 @@ bool testBranchB() {
 
     cpu.pc = 0x1000;
 
-    uint32_t instruction =
-        (18u << 26) | 8u;
+    uint32_t instruction = (18u << 26) | 8u;
 
     auto result = interpreter.execute(cpu, instruction);
 
@@ -832,7 +828,7 @@ bool testCr0WithoutRecord() {
 }
 
 // ============================================================
-// NOVOS TESTES: LBZ, LHZ, STB E STH
+// TESTES LBZ, LHZ, STB E STH
 // ============================================================
 
 bool testLbz() {
@@ -851,8 +847,7 @@ bool testLbz() {
         (5u << 16) |
         4u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0xAB);
@@ -877,8 +872,7 @@ bool testLhz() {
         (5u << 16) |
         4u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0xABCD);
@@ -902,8 +896,7 @@ bool testStb() {
         (5u << 16) |
         4u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
 
@@ -931,8 +924,7 @@ bool testSth() {
         (5u << 16) |
         4u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
 
@@ -957,8 +949,7 @@ bool testLbzMemoryAccessError() {
         (3u << 21) |
         16u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
     CHECK(cpu.pc == 0x17000);
@@ -979,8 +970,7 @@ bool testSthMemoryAccessError() {
         (3u << 21) |
         15u;
 
-    auto result =
-        interpreter.execute(cpu, memory, instruction);
+    auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
     CHECK(cpu.pc == 0x18000);
@@ -989,7 +979,219 @@ bool testSthMemoryAccessError() {
 }
 
 // ============================================================
-// EXECUCAO DOS 38 TESTES
+// TESTES LBZU, LHZU, STBU E STHU
+// ============================================================
+
+bool testLbzu() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    CHECK(memory.write8(12, 0xAB));
+
+    cpu.pc = 0x19000;
+    cpu.gpr[5] = 8;
+
+    uint32_t instruction =
+        (35u << 26) |
+        (6u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0xAB);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x19004);
+
+    return true;
+}
+
+bool testLhzu() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    CHECK(memory.write16(12, 0xABCD));
+
+    cpu.pc = 0x1A000;
+    cpu.gpr[5] = 8;
+
+    uint32_t instruction =
+        (41u << 26) |
+        (6u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0xABCD);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1A004);
+
+    return true;
+}
+
+bool testStbu() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    cpu.pc = 0x1B000;
+    cpu.gpr[3] = 0x123456AB;
+    cpu.gpr[5] = 8;
+
+    uint32_t instruction =
+        (39u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+
+    uint8_t stored = 0;
+
+    CHECK(memory.read8(12, stored));
+    CHECK(stored == 0xAB);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1B004);
+
+    return true;
+}
+
+bool testSthu() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    cpu.pc = 0x1C000;
+    cpu.gpr[3] = 0x1234ABCD;
+    cpu.gpr[5] = 8;
+
+    uint32_t instruction =
+        (45u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+
+    uint16_t stored = 0;
+
+    CHECK(memory.read16(12, stored));
+    CHECK(stored == 0xABCD);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1C004);
+
+    return true;
+}
+
+// ============================================================
+// TESTES DE ERRO DE MEMORIA DAS INSTRUCOES UPDATE
+// ============================================================
+
+bool testLbzuMemoryAccessError() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(16);
+
+    cpu.pc = 0x1D000;
+    cpu.gpr[5] = 12;
+
+    uint32_t instruction =
+        (35u << 26) |
+        (6u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1D000);
+
+    return true;
+}
+
+bool testLhzuMemoryAccessError() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(16);
+
+    cpu.pc = 0x1E000;
+    cpu.gpr[5] = 12;
+
+    uint32_t instruction =
+        (41u << 26) |
+        (6u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1E000);
+
+    return true;
+}
+
+bool testStbuMemoryAccessError() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(16);
+
+    cpu.pc = 0x1F000;
+    cpu.gpr[3] = 0xAB;
+    cpu.gpr[5] = 12;
+
+    uint32_t instruction =
+        (39u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x1F000);
+
+    return true;
+}
+
+bool testSthuMemoryAccessError() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(16);
+
+    cpu.pc = 0x20000;
+    cpu.gpr[3] = 0xABCD;
+    cpu.gpr[5] = 12;
+
+    uint32_t instruction =
+        (45u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[5] == 12);
+    CHECK(cpu.pc == 0x20000);
+
+    return true;
+}
+
+// ============================================================
+// EXECUCAO DOS 46 TESTES
 // ============================================================
 
 int main() {
@@ -1049,6 +1251,16 @@ int main() {
     RUN_TEST(testSth, "PowerPC STH");
     RUN_TEST(testLbzMemoryAccessError, "LBZ Memory Access Error");
     RUN_TEST(testSthMemoryAccessError, "STH Memory Access Error");
+
+    RUN_TEST(testLbzu, "PowerPC LBZU");
+    RUN_TEST(testLhzu, "PowerPC LHZU");
+    RUN_TEST(testStbu, "PowerPC STBU");
+    RUN_TEST(testSthu, "PowerPC STHU");
+
+    RUN_TEST(testLbzuMemoryAccessError, "LBZU Memory Access Error");
+    RUN_TEST(testLhzuMemoryAccessError, "LHZU Memory Access Error");
+    RUN_TEST(testStbuMemoryAccessError, "STBU Memory Access Error");
+    RUN_TEST(testSthuMemoryAccessError, "STHU Memory Access Error");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
