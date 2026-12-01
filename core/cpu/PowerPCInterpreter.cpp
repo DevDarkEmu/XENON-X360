@@ -72,10 +72,13 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 444: {
-                    // OR: RA = RS | RB
-                    cpu.gpr[ra] = a | b;
-                    break;
-                }
+    // OR: RA = RS | RB
+    const uint32_t source =
+        static_cast<uint32_t>(cpu.gpr[rt]);
+
+    cpu.gpr[ra] = source | b;
+    break;
+}
 
                 default:
                     return CpuStepResult::UnsupportedInstruction;
