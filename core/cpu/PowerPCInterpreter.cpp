@@ -14,6 +14,48 @@ CpuStepResult PowerPCInterpreter::execute(
     const int32_t immediate =
         static_cast<int16_t>(instruction & 0xFFFF);
 
+    // Avalia as condições de desvio PowerPC.
+    // decrementCtr controla se o CTR deve ser decrementado.
+    const auto branchCondition =
+        [&cpu, instruction](bool decrementCtr) -> bool {
+
+            const uint32_t bo =
+                (instruction >> 21) & 0x1F;
+
+            const uint32_t bi =
+                (instruction >> 16) & 0x1F;
+
+            bool ctrOk = true;
+            bool conditionOk = true;
+
+            // Teste do contador CTR.
+            if ((bo & 0x04) == 0) {
+                if (decrementCtr) {
+                    cpu.ctr -= 1;
+                }
+
+                const bool ctrNonZero = cpu.ctr != 0;
+                const bool expected =
+                    (bo & 0x02) != 0;
+
+                ctrOk = ctrNonZero != expected;
+            }
+
+            // Teste do registrador CR.
+            if ((bo & 0x10) == 0) {
+                const uint32_t crBit =
+                    (cpu.cr >> (31 - bi)) & 1;
+
+                const bool expected =
+                    (bo & 0x08) != 0;
+
+                conditionOk =
+                    (crBit != 0) == expected;
+            }
+
+            return ctrOk && conditionOk;
+        };
+
     switch (opcode) {
 
         case 14: {
@@ -40,6 +82,134 @@ CpuStepResult PowerPCInterpreter::execute(
 
             cpu.pc += 4;
             return CpuStepResult::Executed;
+        }
+
+        // B: desvio incondicional.
+        case 18: {
+            uint32_t displacement =
+                instruction & 0x03FFFFFC;
+
+            // Extensão de sinal de 26 bits.
+            if (displacement & 0x02000000) {
+                displacement |= 0xFC000000;
+            }
+
+            const int32_t offset =
+                static_cast<int32_t>(displacement);
+
+            const bool absolute =
+                (instruction & 0x02) != 0;
+
+            const bool link =
+                (instruction & 0x01) != 0;
+
+            const uint32_t oldPc = cpu.pc;
+
+            const uint32_t target = absolute
+                ? static_cast<uint32_t>(offset)
+                : oldPc + static_cast<uint32_t>(offset);
+
+            if (link) {
+                cpu.lr = oldPc + 4;
+            }
+
+            cpu.pc = target;
+
+            return CpuStepResult::Executed;
+        }
+
+        // BC: desvio condicional.
+        case 16: {
+            uint32_t displacement =
+                instruction & 0x0000FFFC;
+
+            // Extensão de sinal de 16 bits.
+            if (displacement & 0x00008000) {
+                displacement |= 0xFFFF0000;
+            }
+
+            const int32_t offset =
+                static_cast<int32_t>(displacement);
+
+            const bool absolute =
+                (instruction & 0x02) != 0;
+
+            const bool link =
+                (instruction & 0x01) != 0;
+
+            const uint32_t oldPc = cpu.pc;
+
+            if (branchCondition(true)) {
+                const uint32_t target = absolute
+                    ? static_cast<uint32_t>(offset)
+                    : oldPc + static_cast<uint32_t>(offset);
+
+                if (link) {
+                    cpu.lr = oldPc + 4;
+                }
+
+                cpu.pc = target;
+            } else {
+                cpu.pc = oldPc + 4;
+            }
+
+            return CpuStepResult::Executed;
+        }
+
+        case 19: {
+            const uint32_t xo =
+                (instruction >> 1) & 0x3FF;
+
+            const bool link =
+                (instruction & 0x01) != 0;
+
+            const uint32_t oldPc = cpu.pc;
+
+            // BCLR: desvio usando o registrador LR.
+            if (xo == 16) {
+                const uint32_t target =
+                    static_cast<uint32_t>(cpu.lr) & ~0x03u;
+
+                if (branchCondition(true)) {
+                    if (link) {
+                        cpu.lr = oldPc + 4;
+                    }
+
+                    cpu.pc = target;
+                } else {
+                    cpu.pc = oldPc + 4;
+                }
+
+                return CpuStepResult::Executed;
+            }
+
+            // BCCTR: desvio usando o registrador CTR.
+            if (xo == 528) {
+                const uint32_t bo =
+                    (instruction >> 21) & 0x1F;
+
+                // BCCTR não pode decrementar CTR.
+                if ((bo & 0x04) == 0) {
+                    return CpuStepResult::UnsupportedInstruction;
+                }
+
+                const uint32_t target =
+                    static_cast<uint32_t>(cpu.ctr) & ~0x03u;
+
+                if (branchCondition(false)) {
+                    if (link) {
+                        cpu.lr = oldPc + 4;
+                    }
+
+                    cpu.pc = target;
+                } else {
+                    cpu.pc = oldPc + 4;
+                }
+
+                return CpuStepResult::Executed;
+            }
+
+            return CpuStepResult::UnsupportedInstruction;
         }
 
         case 31: {
