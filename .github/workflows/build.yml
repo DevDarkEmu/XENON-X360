@@ -31,6 +31,29 @@ jobs:
 
           git rev-parse --show-object-format
 
+      - name: Diagnose Repository Files
+        run: |
+          echo "========== CURRENT DIRECTORY =========="
+          pwd
+
+          echo "========== GIT STATUS =========="
+          git status --short --branch
+
+          echo "========== REPOSITORY FILES =========="
+          git ls-tree -r --name-only HEAD
+
+          echo "========== CPU FILES =========="
+          ls -la core/cpu/ || true
+
+          echo "========== MEMORY FILES =========="
+          ls -la core/memory/ || true
+
+          echo "========== TEST FILES =========="
+          ls -la tests/ || true
+
+          echo "========== CMAKE FILE =========="
+          ls -la CMakeLists.txt
+
       - name: Install Dependencies
         run: |
           sudo apt-get update
