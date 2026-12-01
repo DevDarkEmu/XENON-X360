@@ -200,7 +200,6 @@ bool testAdd() {
     cpu.gpr[5] = 20;
     cpu.pc = 0x7000;
 
-    // ADD r3, r4, r5
     uint32_t instruction =
         (31u << 26) |
         (3u << 21) |
@@ -225,7 +224,6 @@ bool testSubf() {
     cpu.gpr[5] = 30;
     cpu.pc = 0x8000;
 
-    // SUBF r3, r4, r5: r3 = r5 - r4
     uint32_t instruction =
         (31u << 26) |
         (3u << 21) |
@@ -250,7 +248,6 @@ bool testMullw() {
     cpu.gpr[5] = 10;
     cpu.pc = 0x9000;
 
-    // MULLW r3, r4, r5
     uint32_t instruction =
         (31u << 26) |
         (3u << 21) |
@@ -275,7 +272,6 @@ bool testOr() {
     cpu.gpr[7] = 0x00F0;
     cpu.pc = 0xA000;
 
-    // OR r6, r5, r7
     uint32_t instruction =
         (31u << 26) |
         (5u << 21) |
@@ -288,6 +284,167 @@ bool testOr() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0xF0F0);
     CHECK(cpu.pc == 0xA004);
+
+    return true;
+}
+
+// NOVO TESTE: CMP
+
+bool testCmp() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[4] = 10;
+    cpu.gpr[5] = 20;
+    cpu.pc = 0xB000;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (4u << 16) |
+        (5u << 11);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x8);
+
+    cpu.gpr[4] = 30;
+    cpu.gpr[5] = 20;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x4);
+
+    cpu.gpr[4] = 20;
+    cpu.gpr[5] = 20;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(((cpu.cr >> 28) & 0xF) == 0x2);
+
+    CHECK(cpu.pc == 0xB00C);
+
+    return true;
+}
+
+// NOVO TESTE: SLW
+
+bool testSlw() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0x0000000F;
+    cpu.gpr[7] = 4;
+    cpu.pc = 0xC000;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (24u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0x000000F0);
+
+    cpu.gpr[7] = 32;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0);
+
+    CHECK(cpu.pc == 0xC008);
+
+    return true;
+}
+
+// NOVO TESTE: SRW
+
+bool testSrw() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0x000000F0;
+    cpu.gpr[7] = 4;
+    cpu.pc = 0xD000;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (536u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0x0000000F);
+
+    cpu.gpr[7] = 32;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0);
+
+    CHECK(cpu.pc == 0xD008);
+
+    return true;
+}
+
+// NOVO TESTE: AND
+
+bool testAnd() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0xF0F0;
+    cpu.gpr[7] = 0x0FF0;
+    cpu.pc = 0xE000;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (28u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0x00F0);
+    CHECK(cpu.pc == 0xE004);
+
+    return true;
+}
+
+// NOVO TESTE: XOR
+
+bool testXor() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0xF0F0;
+    cpu.gpr[7] = 0x0FF0;
+    cpu.pc = 0xF000;
+
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (316u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0xFF00);
+    CHECK(cpu.pc == 0xF004);
 
     return true;
 }
@@ -317,6 +474,11 @@ int main() {
     RUN_TEST(testSubf, "PowerPC SUBF");
     RUN_TEST(testMullw, "PowerPC MULLW");
     RUN_TEST(testOr, "PowerPC OR");
+    RUN_TEST(testCmp, "PowerPC CMP");
+    RUN_TEST(testSlw, "PowerPC SLW");
+    RUN_TEST(testSrw, "PowerPC SRW");
+    RUN_TEST(testAnd, "PowerPC AND");
+    RUN_TEST(testXor, "PowerPC XOR");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
