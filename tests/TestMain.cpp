@@ -12,7 +12,7 @@
                       << " (line " << __LINE__ << ")\n"; \
             return false; \
         } \
-    } while (false)
+    } while (0)
 
 bool testCpuReset() {
     Xenon::CpuState cpu;
@@ -36,11 +36,8 @@ bool testAddi() {
 
     cpu.pc = 0x1000;
 
-    // ADDI r3, r0, 42
     uint32_t instruction =
-        (14u << 26) |
-        (3u << 21) |
-        42u;
+        (14u << 26) | (3u << 21) | 42u;
 
     auto result = interpreter.execute(cpu, instruction);
 
@@ -58,7 +55,6 @@ bool testAddiNegative() {
     cpu.gpr[4] = 100;
     cpu.pc = 0x2000;
 
-    // ADDI r5, r4, -5
     uint32_t instruction =
         (14u << 26) |
         (5u << 21) |
@@ -81,7 +77,6 @@ bool testOri() {
     cpu.gpr[5] = 0xF000;
     cpu.pc = 0x3000;
 
-    // ORI r6, r5, 0x00F0
     uint32_t instruction =
         (24u << 26) |
         (5u << 21) |
@@ -118,9 +113,84 @@ bool testMemory() {
     CHECK(value16 == 0x1234);
     CHECK(value32 == 0x89ABCDEF);
 
-    // Teste de limites da memória
     CHECK(!memory.write32(14, 0x12345678));
     CHECK(!memory.read32(14, value32));
+
+    return true;
+}
+
+bool testLwz() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    CHECK(memory.write32(8, 0x12345678));
+
+    cpu.pc = 0x4000;
+    cpu.gpr[5] = 4;
+
+    // LWZ r6, 4(r5)
+    uint32_t instruction =
+        (32u << 26) |
+        (6u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0x12345678);
+    CHECK(cpu.pc == 0x4004);
+
+    return true;
+}
+
+bool testStw() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(64);
+
+    cpu.pc = 0x5000;
+    cpu.gpr[3] = 0x89ABCDEF;
+    cpu.gpr[5] = 8;
+
+    // STW r3, 4(r5)
+    uint32_t instruction =
+        (36u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        4u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+
+    uint32_t stored = 0;
+    CHECK(memory.read32(12, stored));
+    CHECK(stored == 0x89ABCDEF);
+    CHECK(cpu.pc == 0x5004);
+
+    return true;
+}
+
+bool testMemoryAccessError() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(16);
+
+    cpu.pc = 0x6000;
+    cpu.gpr[3] = 0x12345678;
+
+    // STW r3, 14(r0): acesso fora dos limites
+    uint32_t instruction =
+        (36u << 26) |
+        (3u << 21) |
+        14u;
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.pc == 0x6000);
 
     return true;
 }
@@ -131,37 +201,42 @@ int main() {
     if (testCpuReset()) {
         std::cout << "[PASS] CPU Reset\n";
         passed++;
-    } else {
-        return 1;
-    }
+    } else return 1;
 
     if (testAddi()) {
         std::cout << "[PASS] PowerPC ADDI\n";
         passed++;
-    } else {
-        return 1;
-    }
+    } else return 1;
 
     if (testAddiNegative()) {
         std::cout << "[PASS] PowerPC ADDI Negative\n";
         passed++;
-    } else {
-        return 1;
-    }
+    } else return 1;
 
     if (testOri()) {
         std::cout << "[PASS] PowerPC ORI\n";
         passed++;
-    } else {
-        return 1;
-    }
+    } else return 1;
 
     if (testMemory()) {
         std::cout << "[PASS] Memory\n";
         passed++;
-    } else {
-        return 1;
-    }
+    } else return 1;
+
+    if (testLwz()) {
+        std::cout << "[PASS] PowerPC LWZ\n";
+        passed++;
+    } else return 1;
+
+    if (testStw()) {
+        std::cout << "[PASS] PowerPC STW\n";
+        passed++;
+    } else return 1;
+
+    if (testMemoryAccessError()) {
+        std::cout << "[PASS] Memory Access Error\n";
+        passed++;
+    } else return 1;
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
