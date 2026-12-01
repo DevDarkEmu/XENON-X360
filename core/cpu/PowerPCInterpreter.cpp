@@ -15,8 +15,9 @@ CpuStepResult PowerPCInterpreter::execute(
         static_cast<int16_t>(instruction & 0xFFFF);
 
     switch (opcode) {
+
         case 14: {
-            // ADDI
+            // ADDI: RT = RA + SI
             const uint32_t base =
                 (ra == 0) ? 0 :
                 static_cast<uint32_t>(cpu.gpr[ra]);
@@ -29,7 +30,7 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 24: {
-            // ORI
+            // ORI: RA = RS | UI
             const uint32_t source = rt;
             const uint32_t destination = ra;
             const uint32_t value = instruction & 0xFFFF;
@@ -100,26 +101,37 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
 
                 case 24: {
-                    // SLW: deslocamento à esquerda
+                    // SLW: RA = RS << RB
+                    const uint32_t source =
+                        static_cast<uint32_t>(cpu.gpr[rt]);
+
                     const uint32_t shift = b & 0x3F;
 
                     cpu.gpr[ra] =
                         (shift & 0x20)
                         ? 0
-                        : static_cast<uint32_t>(a << shift);
+                        : (source << shift);
 
                     break;
                 }
 
                 case 28: {
                     // AND: RA = RS & RB
-                    cpu.gpr[ra] = a & b;
+                    const uint32_t source =
+                        static_cast<uint32_t>(cpu.gpr[rt]);
+
+                    cpu.gpr[ra] = source & b;
+
                     break;
                 }
 
                 case 316: {
                     // XOR: RA = RS ^ RB
-                    cpu.gpr[ra] = a ^ b;
+                    const uint32_t source =
+                        static_cast<uint32_t>(cpu.gpr[rt]);
+
+                    cpu.gpr[ra] = source ^ b;
+
                     break;
                 }
 
@@ -129,35 +141,42 @@ CpuStepResult PowerPCInterpreter::execute(
                         static_cast<uint32_t>(cpu.gpr[rt]);
 
                     cpu.gpr[ra] = source | b;
+
                     break;
                 }
 
                 case 266: {
                     // ADD: RT = RA + RB
                     cpu.gpr[rt] = a + b;
+
                     break;
                 }
 
                 case 40: {
                     // SUBF: RT = RB - RA
                     cpu.gpr[rt] = b - a;
+
                     break;
                 }
 
                 case 235: {
                     // MULLW: multiplicação de 32 bits
                     cpu.gpr[rt] = a * b;
+
                     break;
                 }
 
                 case 536: {
-                    // SRW: deslocamento à direita
+                    // SRW: RA = RS >> RB
+                    const uint32_t source =
+                        static_cast<uint32_t>(cpu.gpr[rt]);
+
                     const uint32_t shift = b & 0x3F;
 
                     cpu.gpr[ra] =
                         (shift & 0x20)
                         ? 0
-                        : (a >> shift);
+                        : (source >> shift);
 
                     break;
                 }
