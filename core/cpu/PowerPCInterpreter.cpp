@@ -22,7 +22,7 @@ CpuStepResult PowerPCInterpreter::execute(
                 static_cast<uint32_t>(cpu.gpr[ra]);
 
             cpu.gpr[rt] =
-                static_cast<uint32_t>(base + immediate);
+                base + static_cast<uint32_t>(immediate);
 
             cpu.pc += 4;
             return CpuStepResult::Executed;
@@ -30,17 +30,56 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case 24: {
             // ORI
-            const uint32_t source =
-                (instruction >> 21) & 0x1F;
-
-            const uint32_t destination =
-                (instruction >> 16) & 0x1F;
-
-            const uint32_t value =
-                instruction & 0xFFFF;
+            const uint32_t source = rt;
+            const uint32_t destination = ra;
+            const uint32_t value = instruction & 0xFFFF;
 
             cpu.gpr[destination] =
                 static_cast<uint32_t>(cpu.gpr[source]) | value;
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
+        case 31: {
+            // Instruções PowerPC do formato X
+            const uint32_t rb = (instruction >> 11) & 0x1F;
+            const uint32_t xo = (instruction >> 1) & 0x3FF;
+
+            const uint32_t a =
+                static_cast<uint32_t>(cpu.gpr[ra]);
+
+            const uint32_t b =
+                static_cast<uint32_t>(cpu.gpr[rb]);
+
+            switch (xo) {
+                case 266: {
+                    // ADD: RT = RA + RB
+                    cpu.gpr[rt] = a + b;
+                    break;
+                }
+
+                case 40: {
+                    // SUBF: RT = RB - RA
+                    cpu.gpr[rt] = b - a;
+                    break;
+                }
+
+                case 235: {
+                    // MULLW: RT = parte baixa de RA * RB
+                    cpu.gpr[rt] = a * b;
+                    break;
+                }
+
+                case 444: {
+                    // OR: RA = RS | RB
+                    cpu.gpr[ra] = a | b;
+                    break;
+                }
+
+                default:
+                    return CpuStepResult::UnsupportedInstruction;
+            }
 
             cpu.pc += 4;
             return CpuStepResult::Executed;
@@ -75,7 +114,7 @@ CpuStepResult PowerPCInterpreter::execute(
 
     switch (opcode) {
         case 32: {
-            // LWZ: Load Word and Zero
+            // LWZ
             if (!memory.read32(address, value)) {
                 return CpuStepResult::MemoryAccessError;
             }
@@ -87,7 +126,7 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 36: {
-            // STW: Store Word
+            // STW
             value = static_cast<uint32_t>(cpu.gpr[rt]);
 
             if (!memory.write32(address, value)) {
