@@ -288,8 +288,6 @@ bool testOr() {
     return true;
 }
 
-// NOVO TESTE: CMP
-
 bool testCmp() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -329,8 +327,6 @@ bool testCmp() {
     return true;
 }
 
-// NOVO TESTE: SLW
-
 bool testSlw() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -362,8 +358,6 @@ bool testSlw() {
 
     return true;
 }
-
-// NOVO TESTE: SRW
 
 bool testSrw() {
     Xenon::CpuState cpu;
@@ -397,8 +391,6 @@ bool testSrw() {
     return true;
 }
 
-// NOVO TESTE: AND
-
 bool testAnd() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -423,8 +415,6 @@ bool testAnd() {
     return true;
 }
 
-// NOVO TESTE: XOR
-
 bool testXor() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -445,6 +435,119 @@ bool testXor() {
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[6] == 0xFF00);
     CHECK(cpu.pc == 0xF004);
+
+    return true;
+}
+
+// NOVOS TESTES DE DESVIO
+
+bool testBranchB() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x1000;
+
+    uint32_t instruction =
+        (18u << 26) | 8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x1008);
+
+    return true;
+}
+
+bool testBranchBC() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x2000;
+    cpu.cr = 0x80000000;
+
+    // BO=12: testa CR[BI] como verdadeiro.
+    uint32_t instruction =
+        (16u << 26) |
+        (12u << 21) |
+        8u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x2008);
+
+    // Agora a condição CR será falsa.
+    cpu.pc = 0x3000;
+    cpu.cr = 0;
+
+    result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x3004);
+
+    return true;
+}
+
+bool testBranchBclr() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x4000;
+    cpu.lr = 0x1237;
+
+    // BO=20: não testa CTR nem CR.
+    uint32_t instruction =
+        (19u << 26) |
+        (20u << 21) |
+        (16u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x1234);
+
+    return true;
+}
+
+bool testBranchBcctr() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x5000;
+    cpu.ctr = 0x2347;
+
+    // BO=20: não testa nem decrementa CTR.
+    uint32_t instruction =
+        (19u << 26) |
+        (20u << 21) |
+        (528u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x2344);
+    CHECK(cpu.ctr == 0x2347);
+
+    return true;
+}
+
+bool testBranchLink() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.pc = 0x6000;
+
+    // B com LK=1 e deslocamento de 8 bytes.
+    uint32_t instruction =
+        (18u << 26) |
+        8u |
+        1u;
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.pc == 0x6008);
+    CHECK(cpu.lr == 0x6004);
 
     return true;
 }
@@ -479,6 +582,12 @@ int main() {
     RUN_TEST(testSrw, "PowerPC SRW");
     RUN_TEST(testAnd, "PowerPC AND");
     RUN_TEST(testXor, "PowerPC XOR");
+
+    RUN_TEST(testBranchB, "PowerPC B");
+    RUN_TEST(testBranchBC, "PowerPC BC");
+    RUN_TEST(testBranchBclr, "PowerPC BCLR");
+    RUN_TEST(testBranchBcctr, "PowerPC BCCTR");
+    RUN_TEST(testBranchLink, "PowerPC Branch Link");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
