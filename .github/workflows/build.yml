@@ -1,3 +1,4 @@
+
 name: XENON X360 Build
 
 on:
@@ -16,6 +17,9 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Install Dependencies
         run: |
