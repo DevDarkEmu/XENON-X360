@@ -42,7 +42,6 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         case 31: {
-            // Instruções PowerPC do formato X
             const uint32_t rb = (instruction >> 11) & 0x1F;
             const uint32_t xo = (instruction >> 1) & 0x3FF;
 
@@ -53,32 +52,109 @@ CpuStepResult PowerPCInterpreter::execute(
                 static_cast<uint32_t>(cpu.gpr[rb]);
 
             switch (xo) {
+                case 0: {
+                    // CMP: comparação de 32 bits
+                    const uint32_t bf =
+                        (instruction >> 23) & 0x07;
+
+                    const uint32_t length =
+                        (instruction >> 21) & 0x01;
+
+                    // Comparação de 64 bits ainda não implementada.
+                    if (length != 0) {
+                        return CpuStepResult::UnsupportedInstruction;
+                    }
+
+                    const int32_t left =
+                        static_cast<int32_t>(a);
+
+                    const int32_t right =
+                        static_cast<int32_t>(b);
+
+                    uint32_t result = 0;
+
+                    if (left < right) {
+                        result = 0x8;
+                    } else if (left > right) {
+                        result = 0x4;
+                    } else {
+                        result = 0x2;
+                    }
+
+                    const uint32_t shift = 28 - (bf * 4);
+                    const uint32_t mask = 0xF << shift;
+
+                    const uint32_t so =
+                        (cpu.xer >> 31) & 1;
+
+                    result |= so;
+
+                    cpu.cr =
+                        (cpu.cr & ~mask) |
+                        (result << shift);
+
+                    break;
+                }
+
+                case 24: {
+                    // SLW: deslocamento à esquerda
+                    const uint32_t shift = b & 0x3F;
+
+                    cpu.gpr[ra] =
+                        (shift & 0x20)
+                        ? 0
+                        : static_cast<uint32_t>(a << shift);
+
+                    break;
+                }
+
+                case 28: {
+                    // AND: RA = RS & RB
+                    cpu.gpr[ra] = a & b;
+                    break;
+                }
+
+                case 316: {
+                    // XOR: RA = RS ^ RB
+                    cpu.gpr[ra] = a ^ b;
+                    break;
+                }
+
+                case 444: {
+                    // OR: RA = RS | RB
+                    cpu.gpr[ra] = a | b;
+                    break;
+                }
+
                 case 266: {
-                    // ADD: RT = RA + RB
+                    // ADD
                     cpu.gpr[rt] = a + b;
                     break;
                 }
 
                 case 40: {
-                    // SUBF: RT = RB - RA
+                    // SUBF
                     cpu.gpr[rt] = b - a;
                     break;
                 }
 
                 case 235: {
-                    // MULLW: RT = parte baixa de RA * RB
+                    // MULLW
                     cpu.gpr[rt] = a * b;
                     break;
                 }
 
-                case 444: {
-    // OR: RA = RS | RB
-    const uint32_t source =
-        static_cast<uint32_t>(cpu.gpr[rt]);
+                case 536: {
+                    // SRW: deslocamento à direita
+                    const uint32_t shift = b & 0x3F;
 
-    cpu.gpr[ra] = source | b;
-    break;
-}
+                    cpu.gpr[ra] =
+                        (shift & 0x20)
+                        ? 0
+                        : (a >> shift);
+
+                    break;
+                }
 
                 default:
                     return CpuStepResult::UnsupportedInstruction;
