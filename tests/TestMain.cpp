@@ -129,7 +129,6 @@ bool testLwz() {
     cpu.pc = 0x4000;
     cpu.gpr[5] = 4;
 
-    // LWZ r6, 4(r5)
     uint32_t instruction =
         (32u << 26) |
         (6u << 21) |
@@ -154,7 +153,6 @@ bool testStw() {
     cpu.gpr[3] = 0x89ABCDEF;
     cpu.gpr[5] = 8;
 
-    // STW r3, 4(r5)
     uint32_t instruction =
         (36u << 26) |
         (3u << 21) |
@@ -181,7 +179,6 @@ bool testMemoryAccessError() {
     cpu.pc = 0x6000;
     cpu.gpr[3] = 0x12345678;
 
-    // STW r3, 14(r0): acesso fora dos limites
     uint32_t instruction =
         (36u << 26) |
         (3u << 21) |
@@ -195,48 +192,131 @@ bool testMemoryAccessError() {
     return true;
 }
 
+bool testAdd() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[4] = 10;
+    cpu.gpr[5] = 20;
+    cpu.pc = 0x7000;
+
+    // ADD r3, r4, r5
+    uint32_t instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (4u << 16) |
+        (5u << 11) |
+        (266u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[3] == 30);
+    CHECK(cpu.pc == 0x7004);
+
+    return true;
+}
+
+bool testSubf() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[4] = 10;
+    cpu.gpr[5] = 30;
+    cpu.pc = 0x8000;
+
+    // SUBF r3, r4, r5: r3 = r5 - r4
+    uint32_t instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (4u << 16) |
+        (5u << 11) |
+        (40u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[3] == 20);
+    CHECK(cpu.pc == 0x8004);
+
+    return true;
+}
+
+bool testMullw() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[4] = 12;
+    cpu.gpr[5] = 10;
+    cpu.pc = 0x9000;
+
+    // MULLW r3, r4, r5
+    uint32_t instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (4u << 16) |
+        (5u << 11) |
+        (235u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[3] == 120);
+    CHECK(cpu.pc == 0x9004);
+
+    return true;
+}
+
+bool testOr() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+
+    cpu.gpr[5] = 0xF000;
+    cpu.gpr[7] = 0x00F0;
+    cpu.pc = 0xA000;
+
+    // OR r6, r5, r7
+    uint32_t instruction =
+        (31u << 26) |
+        (5u << 21) |
+        (6u << 16) |
+        (7u << 11) |
+        (444u << 1);
+
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[6] == 0xF0F0);
+    CHECK(cpu.pc == 0xA004);
+
+    return true;
+}
+
 int main() {
     int passed = 0;
 
-    if (testCpuReset()) {
-        std::cout << "[PASS] CPU Reset\n";
-        passed++;
-    } else return 1;
+#define RUN_TEST(function, name) \
+    do { \
+        if (function()) { \
+            std::cout << "[PASS] " << name << "\n"; \
+            passed++; \
+        } else { \
+            return 1; \
+        } \
+    } while (0)
 
-    if (testAddi()) {
-        std::cout << "[PASS] PowerPC ADDI\n";
-        passed++;
-    } else return 1;
-
-    if (testAddiNegative()) {
-        std::cout << "[PASS] PowerPC ADDI Negative\n";
-        passed++;
-    } else return 1;
-
-    if (testOri()) {
-        std::cout << "[PASS] PowerPC ORI\n";
-        passed++;
-    } else return 1;
-
-    if (testMemory()) {
-        std::cout << "[PASS] Memory\n";
-        passed++;
-    } else return 1;
-
-    if (testLwz()) {
-        std::cout << "[PASS] PowerPC LWZ\n";
-        passed++;
-    } else return 1;
-
-    if (testStw()) {
-        std::cout << "[PASS] PowerPC STW\n";
-        passed++;
-    } else return 1;
-
-    if (testMemoryAccessError()) {
-        std::cout << "[PASS] Memory Access Error\n";
-        passed++;
-    } else return 1;
+    RUN_TEST(testCpuReset, "CPU Reset");
+    RUN_TEST(testAddi, "PowerPC ADDI");
+    RUN_TEST(testAddiNegative, "PowerPC ADDI Negative");
+    RUN_TEST(testOri, "PowerPC ORI");
+    RUN_TEST(testMemory, "Memory");
+    RUN_TEST(testLwz, "PowerPC LWZ");
+    RUN_TEST(testStw, "PowerPC STW");
+    RUN_TEST(testMemoryAccessError, "Memory Access Error");
+    RUN_TEST(testAdd, "PowerPC ADD");
+    RUN_TEST(testSubf, "PowerPC SUBF");
+    RUN_TEST(testMullw, "PowerPC MULLW");
+    RUN_TEST(testOr, "PowerPC OR");
 
     std::cout << "\nAll " << passed
               << " tests passed successfully!\n";
