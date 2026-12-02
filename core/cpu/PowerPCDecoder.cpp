@@ -22,10 +22,20 @@ DecodedInstruction PowerPCDecoder::decode(
 
     switch (decoded.opcode) {
 
+        case 10:
+            decoded.type = PowerPCInstructionType::CMPLI;
+            decoded.bf = (instruction >> 23) & 0x07;
+            decoded.compare64 =
+                (instruction & 0x00200000u) != 0;
+            decoded.immediate =
+                static_cast<int32_t>(instruction & 0xFFFFu);
+            break;
+
         case 11:
             decoded.type = PowerPCInstructionType::CMPI;
             decoded.bf = (instruction >> 23) & 0x07;
-            decoded.compare64 = (instruction & 0x00200000u) != 0;
+            decoded.compare64 =
+                (instruction & 0x00200000u) != 0;
             break;
 
         case 14:
