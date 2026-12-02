@@ -569,6 +569,34 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        case PowerPCInstructionType::DIVWU: {
+
+            const uint32_t dividend =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.ra]
+                );
+
+            const uint32_t divisor =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.rb]
+                );
+
+            const uint32_t result =
+                (divisor == 0)
+                ? 0
+                : dividend / divisor;
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::XOR:
