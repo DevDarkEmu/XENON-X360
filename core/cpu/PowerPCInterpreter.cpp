@@ -36,6 +36,25 @@ CpuStepResult PowerPCInterpreter::execute(
                 (condition << 28);
         };
 
+    const auto updateCompareField =
+        [&cpu, &decoded](uint32_t condition) {
+
+            const uint32_t shift =
+                28u - (decoded.bf * 4u);
+
+            const uint32_t mask =
+                0xFu << shift;
+
+            const uint32_t so =
+                (cpu.xer >> 31) & 1u;
+
+            condition |= so;
+
+            cpu.cr =
+                (cpu.cr & ~mask) |
+                (condition << shift);
+        };
+
     const auto branchCondition =
         [&cpu, &decoded](bool decrementCtr) -> bool {
 
@@ -110,6 +129,76 @@ CpuStepResult PowerPCInterpreter::execute(
                 static_cast<uint32_t>(
                     cpu.gpr[source]
                 ) | value;
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        case PowerPCInstructionType::CMPI: {
+
+            if (decoded.compare64) {
+                return CpuStepResult::UnsupportedInstruction;
+            }
+
+            const int32_t left =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    )
+                );
+
+            const int32_t right =
+                decoded.immediate;
+
+            uint32_t condition = 0;
+
+            if (left < right) {
+                condition = 0x8;
+            }
+            else if (left > right) {
+                condition = 0x4;
+            }
+            else {
+                condition = 0x2;
+            }
+
+            updateCompareField(condition);
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        case PowerPCInstructionType::CMPL: {
+
+            if (decoded.compare64) {
+                return CpuStepResult::UnsupportedInstruction;
+            }
+
+            const uint32_t left =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.ra]
+                );
+
+            const uint32_t right =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.rb]
+                );
+
+            uint32_t condition = 0;
+
+            if (left < right) {
+                condition = 0x8;
+            }
+            else if (left > right) {
+                condition = 0x4;
+            }
+            else {
+                condition = 0x2;
+            }
+
+            updateCompareField(condition);
 
             cpu.pc += 4;
 
@@ -214,48 +303,37 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::CMP: {
 
-            const uint32_t a =
-                static_cast<uint32_t>(
-                    cpu.gpr[decoded.ra]
-                );
-
-            const uint32_t b =
-                static_cast<uint32_t>(
-                    cpu.gpr[decoded.rb]
-                );
+            if (decoded.compare64) {
+                return CpuStepResult::UnsupportedInstruction;
+            }
 
             const int32_t left =
-                static_cast<int32_t>(a);
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    )
+                );
 
             const int32_t right =
-                static_cast<int32_t>(b);
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.rb]
+                    )
+                );
 
-            uint32_t result = 0;
+            uint32_t condition = 0;
 
             if (left < right) {
-                result = 0x8;
+                condition = 0x8;
             }
             else if (left > right) {
-                result = 0x4;
+                condition = 0x4;
             }
             else {
-                result = 0x2;
+                condition = 0x2;
             }
 
-            const uint32_t shift =
-                28 - (decoded.bf * 4);
-
-            const uint32_t mask =
-                0xFu << shift;
-
-            const uint32_t so =
-                (cpu.xer >> 31) & 1u;
-
-            result |= so;
-
-            cpu.cr =
-                (cpu.cr & ~mask) |
-                (result << shift);
+            updateCompareField(condition);
 
             cpu.pc += 4;
 
