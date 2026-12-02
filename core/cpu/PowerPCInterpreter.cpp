@@ -662,6 +662,7 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
+        case PowerPCInstructionType::NAND:
         case PowerPCInstructionType::XOR:
         case PowerPCInstructionType::OR:
         case PowerPCInstructionType::ADD:
@@ -705,6 +706,15 @@ CpuStepResult PowerPCInterpreter::execute(
                 case PowerPCInstructionType::AND: {
 
                     result = source & b;
+
+                    cpu.gpr[decoded.ra] = result;
+
+                    break;
+                }
+
+                case PowerPCInstructionType::NAND: {
+
+                    result = ~(source & b);
 
                     cpu.gpr[decoded.ra] = result;
 
