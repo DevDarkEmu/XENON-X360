@@ -50,3 +50,16 @@ add_test(
     NAME XENON_Decoder_Tests
     COMMAND xenon_decoder_tests
 )
+
+add_executable(xenon_integration_tests
+    tests/PowerPCIntegrationTests.cpp
+)
+
+target_link_libraries(xenon_integration_tests PRIVATE
+    xenon_core
+)
+
+add_test(
+    NAME XENON_Integration_Tests
+    COMMAND xenon_integration_tests
+)
