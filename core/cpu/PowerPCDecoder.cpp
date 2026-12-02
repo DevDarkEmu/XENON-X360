@@ -22,6 +22,12 @@ DecodedInstruction PowerPCDecoder::decode(
 
     switch (decoded.opcode) {
 
+        case 11:
+            decoded.type = PowerPCInstructionType::CMPI;
+            decoded.bf = (instruction >> 23) & 0x07;
+            decoded.compare64 = (instruction & 0x00200000u) != 0;
+            break;
+
         case 14:
             decoded.type = PowerPCInstructionType::ADDI;
             break;
@@ -89,6 +95,15 @@ DecodedInstruction PowerPCDecoder::decode(
                 case 0:
                     decoded.type = PowerPCInstructionType::CMP;
                     decoded.bf = (instruction >> 23) & 0x07;
+                    decoded.compare64 =
+                        (instruction & 0x00200000u) != 0;
+                    break;
+
+                case 32:
+                    decoded.type = PowerPCInstructionType::CMPL;
+                    decoded.bf = (instruction >> 23) & 0x07;
+                    decoded.compare64 =
+                        (instruction & 0x00200000u) != 0;
                     break;
 
                 case 24:
