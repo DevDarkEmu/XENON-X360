@@ -8,6 +8,7 @@ enum class PowerPCInstructionType {
     Unknown,
 
     ADDI,
+    MULLI,
     ORI,
 
     CMPI,
