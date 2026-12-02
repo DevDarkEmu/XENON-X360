@@ -164,6 +164,10 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::SRW;
                     break;
 
+                case 491:
+                    decoded.type = PowerPCInstructionType::DIVW;
+                    break;
+
                 default:
                     break;
             }
