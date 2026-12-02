@@ -233,3 +233,14 @@ add_test(
     NAME XENON_DIVWU_Decoder_Tests
     COMMAND xenon_divwu_decoder_tests
 )
+
+add_executable(xenon_divwu_tests
+    tests/PowerPCDIVWUTests.cpp
+)
+
+target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_DIVWU_Tests
+    COMMAND xenon_divwu_tests
+)
