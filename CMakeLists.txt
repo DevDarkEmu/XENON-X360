@@ -89,3 +89,16 @@ add_test(
     NAME XENON_Compare_Immediate_Tests
     COMMAND xenon_compare_immediate_tests
 )
+
+add_executable(xenon_compare64_tests
+    tests/PowerPCCompare64Tests.cpp
+)
+
+target_link_libraries(xenon_compare64_tests PRIVATE
+    xenon_core
+)
+
+add_test(
+    NAME XENON_Compare64_Tests
+    COMMAND xenon_compare64_tests
+)
