@@ -1,3 +1,4 @@
+
 #include <cstdint>
 #include <iostream>
 
@@ -20,15 +21,13 @@ bool testADDIIntegration() {
     Xenon::PowerPCInterpreter interpreter;
 
     cpu.reset();
-    cpu.gpr[0] = 10;
 
-    // addi r3, r0, 5
     const uint32_t instruction =
         (14u << 26) | (3u << 21) | 5u;
 
     auto result = interpreter.execute(cpu, instruction);
 
-    CHECK(result.success);
+    CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[3] == 5);
 
     return true;
@@ -43,7 +42,6 @@ bool testADDIntegration() {
     cpu.gpr[4] = 10;
     cpu.gpr[5] = 20;
 
-    // add r3, r4, r5
     const uint32_t instruction =
         (31u << 26) |
         (3u << 21) |
@@ -53,7 +51,7 @@ bool testADDIntegration() {
 
     auto result = interpreter.execute(cpu, instruction);
 
-    CHECK(result.success);
+    CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[3] == 30);
 
     return true;
@@ -70,7 +68,6 @@ bool testLWZIntegration() {
 
     cpu.gpr[4] = 0x100;
 
-    // lwz r3, 0(r4)
     const uint32_t instruction =
         (32u << 26) |
         (3u << 21) |
@@ -82,7 +79,7 @@ bool testLWZIntegration() {
         instruction
     );
 
-    CHECK(result.success);
+    CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[3] == 0x12345678);
 
     return true;
@@ -98,7 +95,6 @@ bool testSTWIntegration() {
     cpu.gpr[3] = 0xABCDEF12;
     cpu.gpr[4] = 0x100;
 
-    // stw r3, 0(r4)
     const uint32_t instruction =
         (36u << 26) |
         (3u << 21) |
@@ -110,9 +106,10 @@ bool testSTWIntegration() {
         instruction
     );
 
-    CHECK(result.success);
+    CHECK(result == Xenon::CpuStepResult::Executed);
 
     uint32_t value = 0;
+
     CHECK(memory.read32(0x100, value));
     CHECK(value == 0xABCDEF12);
 
@@ -129,7 +126,10 @@ bool testUnknownInstructionIntegration() {
 
     auto result = interpreter.execute(cpu, instruction);
 
-    CHECK(!result.success);
+    CHECK(
+        result ==
+        Xenon::CpuStepResult::UnsupportedInstruction
+    );
 
     return true;
 }
@@ -154,6 +154,7 @@ int main() {
     runTest("ADD Integration", testADDIntegration);
     runTest("LWZ Integration", testLWZIntegration);
     runTest("STW Integration", testSTWIntegration);
+
     runTest(
         "Unknown Instruction Integration",
         testUnknownInstructionIntegration
