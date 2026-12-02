@@ -144,3 +144,7 @@ add_test(NAME XENON_AND_Tests COMMAND xenon_and_tests)
 add_executable(xenon_or_decoder_tests tests/PowerPCORDecoderTests.cpp)
 target_link_libraries(xenon_or_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_OR_Decoder_Tests COMMAND xenon_or_decoder_tests)
+
+add_executable(xenon_or_tests tests/PowerPCORTests.cpp)
+target_link_libraries(xenon_or_tests PRIVATE xenon_core)
+add_test(NAME XENON_OR_Tests COMMAND xenon_or_tests)
