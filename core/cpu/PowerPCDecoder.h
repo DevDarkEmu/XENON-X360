@@ -28,6 +28,7 @@ enum class PowerPCInstructionType {
     SUBF,
     MULLW,
     MULHW,
+    MULHWU,
     MULLD,
     SRW,
 
