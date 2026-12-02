@@ -277,3 +277,14 @@ add_test(
     NAME XENON_SRAW_Decoder_Tests
     COMMAND xenon_sraw_decoder_tests
 )
+
+add_executable(xenon_srawi_decoder_tests
+    tests/PowerPCSRAWIDecoderTests.cpp
+)
+
+target_link_libraries(xenon_srawi_decoder_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_SRAWI_Decoder_Tests
+    COMMAND xenon_srawi_decoder_tests
+)
