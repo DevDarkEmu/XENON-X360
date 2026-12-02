@@ -24,6 +24,7 @@ enum class PowerPCInstructionType {
     SLW,
     AND,
     NAND,
+    NOR,
     XOR,
     OR,
     ADD,
