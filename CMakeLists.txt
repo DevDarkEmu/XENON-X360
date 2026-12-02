@@ -128,7 +128,7 @@ add_executable(xenon_mulhw_tests
     tests/PowerPCMULHWTests.cpp
 )
 
-target_link_libraries(xenon_core PRIVATE xenon_core)
+target_link_libraries(xenon_mulhw_tests PRIVATE xenon_core)
 
 add_test(
     NAME XENON_MULHW_Tests
