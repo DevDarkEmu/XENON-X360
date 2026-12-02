@@ -25,176 +25,122 @@ target_compile_options(xenon_core PRIVATE
 
 enable_testing()
 
-add_executable(xenon_tests
-    tests/TestMain.cpp
-)
+add_executable(xenon_tests tests/TestMain.cpp)
 target_link_libraries(xenon_tests PRIVATE xenon_core)
 add_test(NAME XENON_Core_Tests COMMAND xenon_tests)
 
-add_executable(xenon_decoder_tests
-    tests/PowerPCDecoderTests.cpp
-)
+add_executable(xenon_decoder_tests tests/PowerPCDecoderTests.cpp)
 target_link_libraries(xenon_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_Decoder_Tests COMMAND xenon_decoder_tests)
 
-add_executable(xenon_integration_tests
-    tests/PowerPCIntegrationTests.cpp
-)
+add_executable(xenon_integration_tests tests/PowerPCIntegrationTests.cpp)
 target_link_libraries(xenon_integration_tests PRIVATE xenon_core)
 add_test(NAME XENON_Integration_Tests COMMAND xenon_integration_tests)
 
-add_executable(xenon_compare_tests
-    tests/PowerPCCompareTests.cpp
-)
+add_executable(xenon_compare_tests tests/PowerPCCompareTests.cpp)
 target_link_libraries(xenon_compare_tests PRIVATE xenon_core)
 add_test(NAME XENON_Compare_Tests COMMAND xenon_compare_tests)
 
-add_executable(xenon_compare_immediate_tests
-    tests/PowerPCCompareImmediateTests.cpp
-)
+add_executable(xenon_compare_immediate_tests tests/PowerPCCompareImmediateTests.cpp)
 target_link_libraries(xenon_compare_immediate_tests PRIVATE xenon_core)
 add_test(NAME XENON_Compare_Immediate_Tests COMMAND xenon_compare_immediate_tests)
 
-add_executable(xenon_compare64_tests
-    tests/PowerPCCompare64Tests.cpp
-)
+add_executable(xenon_compare64_tests tests/PowerPCCompare64Tests.cpp)
 target_link_libraries(xenon_compare64_tests PRIVATE xenon_core)
 add_test(NAME XENON_Compare64_Tests COMMAND xenon_compare64_tests)
 
-add_executable(xenon_mulld_decoder_tests
-    tests/PowerPCMULLDDecoderTests.cpp
-)
+add_executable(xenon_mulld_decoder_tests tests/PowerPCMULLDDecoderTests.cpp)
 target_link_libraries(xenon_mulld_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLD_Decoder_Tests COMMAND xenon_mulld_decoder_tests)
 
-add_executable(xenon_mulld_tests
-    tests/PowerPCMULLDTests.cpp
-)
+add_executable(xenon_mulld_tests tests/PowerPCMULLDTests.cpp)
 target_link_libraries(xenon_mulld_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLD_Tests COMMAND xenon_mulld_tests)
 
-add_executable(xenon_mulhw_decoder_tests
-    tests/PowerPCMULHWDecoderTests.cpp
-)
+add_executable(xenon_mulhw_decoder_tests tests/PowerPCMULHWDecoderTests.cpp)
 target_link_libraries(xenon_mulhw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULHW_Decoder_Tests COMMAND xenon_mulhw_decoder_tests)
 
-add_executable(xenon_mulhw_tests
-    tests/PowerPCMULHWTests.cpp
-)
+add_executable(xenon_mulhw_tests tests/PowerPCMULHWTests.cpp)
 target_link_libraries(xenon_mulhw_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULHW_Tests COMMAND xenon_mulhw_tests)
 
-add_executable(xenon_mulhwu_decoder_tests
-    tests/PowerPCMULHWUDecoderTests.cpp
-)
+add_executable(xenon_mulhwu_decoder_tests tests/PowerPCMULHWUDecoderTests.cpp)
 target_link_libraries(xenon_mulhwu_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULHWU_Decoder_Tests COMMAND xenon_mulhwu_decoder_tests)
 
-add_executable(xenon_mulhwu_tests
-    tests/PowerPCMULHWUTests.cpp
-)
+add_executable(xenon_mulhwu_tests tests/PowerPCMULHWUTests.cpp)
 target_link_libraries(xenon_mulhwu_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULHWU_Tests COMMAND xenon_mulhwu_tests)
 
-add_executable(xenon_mulli_decoder_tests
-    tests/PowerPCMULLIDecoderTests.cpp
-)
+add_executable(xenon_mulli_decoder_tests tests/PowerPCMULLIDecoderTests.cpp)
 target_link_libraries(xenon_mulli_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLI_Decoder_Tests COMMAND xenon_mulli_decoder_tests)
 
-add_executable(xenon_mulli_tests
-    tests/PowerPCMULLITests.cpp
-)
+add_executable(xenon_mulli_tests tests/PowerPCMULLITests.cpp)
 target_link_libraries(xenon_mulli_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLI_Tests COMMAND xenon_mulli_tests)
 
-add_executable(xenon_mullw_decoder_tests
-    tests/PowerPCMULLWDecoderTests.cpp
-)
+add_executable(xenon_mullw_decoder_tests tests/PowerPCMULLWDecoderTests.cpp)
 target_link_libraries(xenon_mullw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLW_Decoder_Tests COMMAND xenon_mullw_decoder_tests)
 
-add_executable(xenon_mullw_tests
-    tests/PowerPCMULLWTests.cpp
-)
+add_executable(xenon_mullw_tests tests/PowerPCMULLWTests.cpp)
 target_link_libraries(xenon_mullw_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLW_Tests COMMAND xenon_mullw_tests)
 
-add_executable(xenon_divw_decoder_tests
-    tests/PowerPCDIVWDecoderTests.cpp
-)
+add_executable(xenon_divw_decoder_tests tests/PowerPCDIVWDecoderTests.cpp)
 target_link_libraries(xenon_divw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVW_Decoder_Tests COMMAND xenon_divw_decoder_tests)
 
-add_executable(xenon_divw_tests
-    tests/PowerPCDIVWTests.cpp
-)
+add_executable(xenon_divw_tests tests/PowerPCDIVWTests.cpp)
 target_link_libraries(xenon_divw_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVW_Tests COMMAND xenon_divw_tests)
 
-add_executable(xenon_divwu_decoder_tests
-    tests/PowerPCDIVWUDecoderTests.cpp
-)
+add_executable(xenon_divwu_decoder_tests tests/PowerPCDIVWUDecoderTests.cpp)
 target_link_libraries(xenon_divwu_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVWU_Decoder_Tests COMMAND xenon_divwu_decoder_tests)
 
-add_executable(xenon_divwu_tests
-    tests/PowerPCDIVWUTests.cpp
-)
+add_executable(xenon_divwu_tests tests/PowerPCDIVWUTests.cpp)
 target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVWU_Tests COMMAND xenon_divwu_tests)
 
-add_executable(xenon_srw_decoder_tests
-    tests/PowerPCSRWDecoderTests.cpp
-)
+add_executable(xenon_srw_decoder_tests tests/PowerPCSRWDecoderTests.cpp)
 target_link_libraries(xenon_srw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SRW_Decoder_Tests COMMAND xenon_srw_decoder_tests)
 
-add_executable(xenon_srw_tests
-    tests/PowerPCSRWTests.cpp
-)
+add_executable(xenon_srw_tests tests/PowerPCSRWTests.cpp)
 target_link_libraries(xenon_srw_tests PRIVATE xenon_core)
 add_test(NAME XENON_SRW_Tests COMMAND xenon_srw_tests)
 
-add_executable(xenon_sraw_decoder_tests
-    tests/PowerPCSRAWDecoderTests.cpp
-)
+add_executable(xenon_sraw_decoder_tests tests/PowerPCSRAWDecoderTests.cpp)
 target_link_libraries(xenon_sraw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SRAW_Decoder_Tests COMMAND xenon_sraw_decoder_tests)
 
-add_executable(xenon_srawi_decoder_tests
-    tests/PowerPCSRAWIDecoderTests.cpp
-)
+add_executable(xenon_srawi_decoder_tests tests/PowerPCSRAWIDecoderTests.cpp)
 target_link_libraries(xenon_srawi_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SRAWI_Decoder_Tests COMMAND xenon_srawi_decoder_tests)
 
-add_executable(xenon_srawi_tests
-    tests/PowerPCSRAWITests.cpp
-)
+add_executable(xenon_srawi_tests tests/PowerPCSRAWITests.cpp)
 target_link_libraries(xenon_srawi_tests PRIVATE xenon_core)
 add_test(NAME XENON_SRAWI_Tests COMMAND xenon_srawi_tests)
 
-add_executable(xenon_slw_decoder_tests
-    tests/PowerPCSLWDecoderTests.cpp
-)
+add_executable(xenon_slw_decoder_tests tests/PowerPCSLWDecoderTests.cpp)
 target_link_libraries(xenon_slw_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SLW_Decoder_Tests COMMAND xenon_slw_decoder_tests)
 
-add_executable(xenon_slw_tests
-    tests/PowerPCSLWTests.cpp
-)
+add_executable(xenon_slw_tests tests/PowerPCSLWTests.cpp)
 target_link_libraries(xenon_slw_tests PRIVATE xenon_core)
 add_test(NAME XENON_SLW_Tests COMMAND xenon_slw_tests)
 
-add_executable(xenon_and_decoder_tests
-    tests/PowerPCANDDecoderTests.cpp
-)
+add_executable(xenon_and_decoder_tests tests/PowerPCANDDecoderTests.cpp)
 target_link_libraries(xenon_and_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_AND_Decoder_Tests COMMAND xenon_and_decoder_tests)
 
-add_executable(xenon_and_tests
-    tests/PowerPCANDTests.cpp
-)
+add_executable(xenon_and_tests tests/PowerPCANDTests.cpp)
 target_link_libraries(xenon_and_tests PRIVATE xenon_core)
 add_test(NAME XENON_AND_Tests COMMAND xenon_and_tests)
+
+add_executable(xenon_or_decoder_tests tests/PowerPCORDecoderTests.cpp)
+target_link_libraries(xenon_or_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_OR_Decoder_Tests COMMAND xenon_or_decoder_tests)
