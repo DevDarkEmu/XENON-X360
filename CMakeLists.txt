@@ -128,7 +128,7 @@ add_executable(xenon_mulhw_tests
     tests/PowerPCMULHWTests.cpp
 )
 
-target_link_libraries(xenon_mulhw_tests PRIVATE xenon_core)
+target_link_libraries(xenon_core PRIVATE xenon_core)
 
 add_test(
     NAME XENON_MULHW_Tests
@@ -254,4 +254,15 @@ target_link_libraries(xenon_srw_decoder_tests PRIVATE xenon_core)
 add_test(
     NAME XENON_SRW_Decoder_Tests
     COMMAND xenon_srw_decoder_tests
+)
+
+add_executable(xenon_srw_tests
+    tests/PowerPCSRWTests.cpp
+)
+
+target_link_libraries(xenon_srw_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_SRW_Tests
+    COMMAND xenon_srw_tests
 )
