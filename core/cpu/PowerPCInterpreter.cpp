@@ -137,30 +137,51 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::CMPI: {
 
-            if (decoded.compare64) {
-                return CpuStepResult::UnsupportedInstruction;
-            }
-
-            const int32_t left =
-                static_cast<int32_t>(
-                    static_cast<uint32_t>(
-                        cpu.gpr[decoded.ra]
-                    )
-                );
-
-            const int32_t right =
-                decoded.immediate;
-
             uint32_t condition = 0;
 
-            if (left < right) {
-                condition = 0x8;
-            }
-            else if (left > right) {
-                condition = 0x4;
+            if (decoded.compare64) {
+
+                const int64_t left =
+                    static_cast<int64_t>(
+                        cpu.gpr[decoded.ra]
+                    );
+
+                const int64_t right =
+                    static_cast<int64_t>(
+                        decoded.immediate
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
             else {
-                condition = 0x2;
+
+                const int32_t left =
+                    static_cast<int32_t>(
+                        static_cast<uint32_t>(
+                            cpu.gpr[decoded.ra]
+                        )
+                    );
+
+                const int32_t right =
+                    decoded.immediate;
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
 
             updateCompareField(condition);
@@ -172,30 +193,51 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::CMPLI: {
 
-            if (decoded.compare64) {
-                return CpuStepResult::UnsupportedInstruction;
-            }
-
-            const uint32_t left =
-                static_cast<uint32_t>(
-                    cpu.gpr[decoded.ra]
-                );
-
-            const uint32_t right =
-                static_cast<uint32_t>(
-                    decoded.immediate
-                );
-
             uint32_t condition = 0;
 
-            if (left < right) {
-                condition = 0x8;
-            }
-            else if (left > right) {
-                condition = 0x4;
+            if (decoded.compare64) {
+
+                const uint64_t left =
+                    cpu.gpr[decoded.ra];
+
+                const uint64_t right =
+                    static_cast<uint64_t>(
+                        static_cast<uint32_t>(
+                            decoded.immediate
+                        )
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
             else {
-                condition = 0x2;
+
+                const uint32_t left =
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    );
+
+                const uint32_t right =
+                    static_cast<uint32_t>(
+                        decoded.immediate
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
 
             updateCompareField(condition);
@@ -207,30 +249,47 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::CMPL: {
 
-            if (decoded.compare64) {
-                return CpuStepResult::UnsupportedInstruction;
-            }
-
-            const uint32_t left =
-                static_cast<uint32_t>(
-                    cpu.gpr[decoded.ra]
-                );
-
-            const uint32_t right =
-                static_cast<uint32_t>(
-                    cpu.gpr[decoded.rb]
-                );
-
             uint32_t condition = 0;
 
-            if (left < right) {
-                condition = 0x8;
-            }
-            else if (left > right) {
-                condition = 0x4;
+            if (decoded.compare64) {
+
+                const uint64_t left =
+                    cpu.gpr[decoded.ra];
+
+                const uint64_t right =
+                    cpu.gpr[decoded.rb];
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
             else {
-                condition = 0x2;
+
+                const uint32_t left =
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    );
+
+                const uint32_t right =
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.rb]
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
 
             updateCompareField(condition);
@@ -338,34 +397,55 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::CMP: {
 
-            if (decoded.compare64) {
-                return CpuStepResult::UnsupportedInstruction;
-            }
-
-            const int32_t left =
-                static_cast<int32_t>(
-                    static_cast<uint32_t>(
-                        cpu.gpr[decoded.ra]
-                    )
-                );
-
-            const int32_t right =
-                static_cast<int32_t>(
-                    static_cast<uint32_t>(
-                        cpu.gpr[decoded.rb]
-                    )
-                );
-
             uint32_t condition = 0;
 
-            if (left < right) {
-                condition = 0x8;
-            }
-            else if (left > right) {
-                condition = 0x4;
+            if (decoded.compare64) {
+
+                const int64_t left =
+                    static_cast<int64_t>(
+                        cpu.gpr[decoded.ra]
+                    );
+
+                const int64_t right =
+                    static_cast<int64_t>(
+                        cpu.gpr[decoded.rb]
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
             else {
-                condition = 0x2;
+
+                const int32_t left =
+                    static_cast<int32_t>(
+                        static_cast<uint32_t>(
+                            cpu.gpr[decoded.ra]
+                        )
+                    );
+
+                const int32_t right =
+                    static_cast<int32_t>(
+                        static_cast<uint32_t>(
+                            cpu.gpr[decoded.rb]
+                        )
+                    );
+
+                if (left < right) {
+                    condition = 0x8;
+                }
+                else if (left > right) {
+                    condition = 0x4;
+                }
+                else {
+                    condition = 0x2;
+                }
             }
 
             updateCompareField(condition);
