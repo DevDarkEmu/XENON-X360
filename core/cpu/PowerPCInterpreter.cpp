@@ -601,6 +601,65 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // SRAWI: deslocamento aritmético imediato.
+        case PowerPCInstructionType::SRAWI: {
+
+            const uint32_t source =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.rt]
+                );
+
+            const uint32_t shift =
+                decoded.rb & 0x1Fu;
+
+            const bool negative =
+                (source & 0x80000000u) != 0;
+
+            uint32_t result = source;
+            bool carry = false;
+
+            if (shift != 0) {
+
+                result = source >> shift;
+
+                if (negative) {
+
+                    result |=
+                        (~uint32_t{0}) << (32u - shift);
+
+                    const uint32_t discardedMask =
+                        (uint32_t{1} << shift) - 1u;
+
+                    carry =
+                        (source & discardedMask) != 0;
+                }
+            }
+
+            // SRAWI grava o resultado com extensão de sinal.
+            cpu.gpr[decoded.ra] =
+                static_cast<uint64_t>(
+                    static_cast<int64_t>(
+                        static_cast<int32_t>(result)
+                    )
+                );
+
+            // Atualiza CA (bit 29 do XER).
+            const uint32_t carryBit =
+                1u << 29;
+
+            cpu.xer =
+                (cpu.xer & ~carryBit) |
+                (carry ? carryBit : 0u);
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::XOR:
