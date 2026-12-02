@@ -11,6 +11,7 @@ enum class PowerPCInstructionType {
     ORI,
 
     CMPI,
+    CMPLI,
     CMPL,
 
     B,
