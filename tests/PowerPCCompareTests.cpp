@@ -170,12 +170,14 @@ bool testCompareOverflowSummaryBit() {
     return true;
 }
 
-// Comparação de 64 bits ainda não é suportada.
-bool testCMPI64Unsupported() {
+// CMPI de 64 bits: comparação com sinal.
+bool testCMPI64GreaterThan() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
 
     cpu.reset();
+
+    cpu.gpr[3] = 0x0000000100000000ULL;
 
     uint32_t instruction =
         (11u << 26) |
@@ -185,10 +187,9 @@ bool testCMPI64Unsupported() {
 
     auto result = interpreter.execute(cpu, instruction);
 
-    CHECK(result ==
-          Xenon::CpuStepResult::UnsupportedInstruction);
-
-    CHECK(cpu.pc == 0);
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK((cpu.cr >> 28) == 0x4);
+    CHECK(cpu.pc == 4);
 
     return true;
 }
@@ -220,7 +221,7 @@ int main() {
     runTest("Compare Preserves CR Fields",
             testComparePreservesOtherCrFields);
     runTest("Compare SO Bit", testCompareOverflowSummaryBit);
-    runTest("CMPI 64-bit Unsupported", testCMPI64Unsupported);
+    runTest("CMPI 64-bit Greater Than", testCMPI64GreaterThan);
 
     std::cout << "\n============================\n";
     std::cout << "Compare Tests: "
