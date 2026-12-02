@@ -21,7 +21,7 @@ bool testADDIIntegration() {
     cpu.reset();
 
     uint32_t instruction =
-        (14u << 26) | (3u << 21) | (0u << 16) | 10u;
+        (14u << 26) | (3u << 21) | 10u;
 
     auto result = interpreter.execute(cpu, instruction);
 
@@ -112,6 +112,7 @@ bool testUnknownInstructionIntegration() {
     return true;
 }
 
+// ORI CORRIGIDO
 bool testORIIntegration() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -120,8 +121,8 @@ bool testORIIntegration() {
     cpu.gpr[4] = 0x12340000;
 
     uint32_t instruction =
-        (24u << 26) | (3u << 21) |
-        (4u << 16) | 0x5678u;
+        (24u << 26) | (4u << 21) |
+        (3u << 16) | 0x5678u;
 
     auto result = interpreter.execute(cpu, instruction);
 
@@ -327,7 +328,7 @@ bool testSTBUIntegration() {
     return true;
 }
 
-// NOVOS TESTES DE SEGURANCA DE MEMORIA
+// TESTES DE ERRO DE MEMORIA
 
 bool testLWZMemoryErrorIntegration() {
     Xenon::CpuState cpu;
