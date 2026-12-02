@@ -22,6 +22,10 @@ DecodedInstruction PowerPCDecoder::decode(
 
     switch (decoded.opcode) {
 
+        case 7:
+            decoded.type = PowerPCInstructionType::MULLI;
+            break;
+
         case 10:
             decoded.type = PowerPCInstructionType::CMPLI;
             decoded.bf = (instruction >> 23) & 0x07;
@@ -148,10 +152,10 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::MULHW;
                     break;
 
-                                case 11:
+                case 11:
                     decoded.type = PowerPCInstructionType::MULHWU;
                     break;
-                
+
                 case 233:
                     decoded.type = PowerPCInstructionType::MULLD;
                     break;
