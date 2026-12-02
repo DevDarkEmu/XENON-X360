@@ -192,3 +192,9 @@ add_executable(xenon_and_decoder_tests
 )
 target_link_libraries(xenon_and_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_AND_Decoder_Tests COMMAND xenon_and_decoder_tests)
+
+add_executable(xenon_and_tests
+    tests/PowerPCANDTests.cpp
+)
+target_link_libraries(xenon_and_tests PRIVATE xenon_core)
+add_test(NAME XENON_AND_Tests COMMAND xenon_and_tests)
