@@ -2,6 +2,7 @@
 #include "PowerPCDecoder.h"
 
 #include <cstdint>
+#include <limits>
 
 namespace Xenon {
 
@@ -519,6 +520,48 @@ CpuStepResult PowerPCInterpreter::execute(
                 cpu.cr =
                     (cpu.cr & 0x0FFFFFFFu) |
                     (condition << 28);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        case PowerPCInstructionType::DIVW: {
+
+            const int32_t dividend =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    )
+                );
+
+            const int32_t divisor =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.rb]
+                    )
+                );
+
+            int32_t result = 0;
+
+            const bool divideByZero = (divisor == 0);
+
+            const bool overflow =
+                (dividend == std::numeric_limits<int32_t>::min()) &&
+                (divisor == -1);
+
+            if (!divideByZero && !overflow) {
+                result = dividend / divisor;
+            }
+
+            cpu.gpr[decoded.rt] =
+                static_cast<uint64_t>(
+                    static_cast<int64_t>(result)
+                );
+
+            if (decoded.record) {
+                updateCr0(static_cast<uint32_t>(result));
             }
 
             cpu.pc += 4;
