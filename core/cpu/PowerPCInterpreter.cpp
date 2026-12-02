@@ -119,6 +119,37 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        case PowerPCInstructionType::MULLI: {
+
+            const int32_t a =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    )
+                );
+
+            const int32_t immediate =
+                decoded.immediate;
+
+            const int64_t product =
+                static_cast<int64_t>(a) *
+                static_cast<int64_t>(immediate);
+
+            const int32_t result =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(product)
+                );
+
+            cpu.gpr[decoded.rt] =
+                static_cast<uint64_t>(
+                    static_cast<int64_t>(result)
+                );
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::ORI: {
 
             const uint32_t source = decoded.rt;
