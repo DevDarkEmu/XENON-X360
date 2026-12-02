@@ -27,6 +27,7 @@ enum class PowerPCInstructionType {
     ADD,
     SUBF,
     MULLW,
+    MULLD,
     SRW,
 
     LWZ,
