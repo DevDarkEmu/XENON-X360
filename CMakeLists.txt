@@ -63,3 +63,16 @@ add_test(
     NAME XENON_Integration_Tests
     COMMAND xenon_integration_tests
 )
+
+add_executable(xenon_compare_tests
+    tests/PowerPCCompareTests.cpp
+)
+
+target_link_libraries(xenon_compare_tests PRIVATE
+    xenon_core
+)
+
+add_test(
+    NAME XENON_Compare_Tests
+    COMMAND xenon_compare_tests
+)
