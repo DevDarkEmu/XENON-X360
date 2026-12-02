@@ -10,6 +10,9 @@ enum class PowerPCInstructionType {
     ADDI,
     ORI,
 
+    CMPI,
+    CMPL,
+
     B,
     BC,
     BCLR,
@@ -58,6 +61,7 @@ struct DecodedInstruction {
     bool absolute = false;
     bool link = false;
     bool record = false;
+    bool compare64 = false;
 
     bool supported() const {
         return type != PowerPCInstructionType::Unknown;
