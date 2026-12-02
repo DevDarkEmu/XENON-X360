@@ -144,6 +144,10 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::MULLW;
                     break;
 
+                case 233:
+                    decoded.type = PowerPCInstructionType::MULLD;
+                    break;
+
                 case 536:
                     decoded.type = PowerPCInstructionType::SRW;
                     break;
