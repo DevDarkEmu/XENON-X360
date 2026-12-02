@@ -170,6 +170,41 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        case PowerPCInstructionType::CMPLI: {
+
+            if (decoded.compare64) {
+                return CpuStepResult::UnsupportedInstruction;
+            }
+
+            const uint32_t left =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.ra]
+                );
+
+            const uint32_t right =
+                static_cast<uint32_t>(
+                    decoded.immediate
+                );
+
+            uint32_t condition = 0;
+
+            if (left < right) {
+                condition = 0x8;
+            }
+            else if (left > right) {
+                condition = 0x4;
+            }
+            else {
+                condition = 0x2;
+            }
+
+            updateCompareField(condition);
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::CMPL: {
 
             if (decoded.compare64) {
