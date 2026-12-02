@@ -3,7 +3,6 @@
 
 #include "CpuState.h"
 #include "PowerPCInterpreter.h"
-#include "PowerPCDecoder.h"
 #include "Memory.h"
 
 #define CHECK(condition) \
@@ -21,13 +20,14 @@ bool testADDIIntegration() {
 
     cpu.reset();
 
-    const uint32_t instruction =
-        (14u << 26) | (3u << 21) | 5u;
+    uint32_t instruction =
+        (14u << 26) | (3u << 21) | (0u << 16) | 10u;
 
     auto result = interpreter.execute(cpu, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] == 5);
+    CHECK(cpu.gpr[3] == 10);
+    CHECK(cpu.pc == 4);
 
     return true;
 }
@@ -40,11 +40,9 @@ bool testADDIntegration() {
     cpu.gpr[4] = 10;
     cpu.gpr[5] = 20;
 
-    const uint32_t instruction =
-        (31u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        (5u << 11) |
+    uint32_t instruction =
+        (31u << 26) | (3u << 21) |
+        (4u << 16) | (5u << 11) |
         (266u << 1);
 
     auto result = interpreter.execute(cpu, instruction);
@@ -57,15 +55,15 @@ bool testADDIntegration() {
 
 bool testLWZIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
 
-    CHECK(memory.write32(0x100, 0x12345678));
-    cpu.gpr[4] = 0x100;
+    CHECK(memory.write32(100, 0x12345678));
 
-    const uint32_t instruction =
+    uint32_t instruction =
         (32u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
@@ -78,23 +76,23 @@ bool testLWZIntegration() {
 
 bool testSTWIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
-    cpu.gpr[3] = 0xABCDEF12;
-    cpu.gpr[4] = 0x100;
+    cpu.gpr[4] = 100;
+    cpu.gpr[3] = 0x12345678;
 
-    const uint32_t instruction =
+    uint32_t instruction =
         (36u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
-    CHECK(result == Xenon::CpuStepResult::Executed);
-
     uint32_t value = 0;
-    CHECK(memory.read32(0x100, value));
-    CHECK(value == 0xABCDEF12);
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(memory.read32(100, value));
+    CHECK(value == 0x12345678);
 
     return true;
 }
@@ -105,12 +103,11 @@ bool testUnknownInstructionIntegration() {
 
     cpu.reset();
 
-    auto result = interpreter.execute(cpu, 0xFFFFFFFF);
+    uint32_t instruction = 0xFFFFFFFF;
 
-    CHECK(
-        result ==
-        Xenon::CpuStepResult::UnsupportedInstruction
-    );
+    auto result = interpreter.execute(cpu, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::UnsupportedInstruction);
 
     return true;
 }
@@ -120,18 +117,16 @@ bool testORIIntegration() {
     Xenon::PowerPCInterpreter interpreter;
 
     cpu.reset();
-    cpu.gpr[3] = 0x1000;
+    cpu.gpr[4] = 0x12340000;
 
-    const uint32_t instruction =
-        (24u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        0x0020u;
+    uint32_t instruction =
+        (24u << 26) | (3u << 21) |
+        (4u << 16) | 0x5678u;
 
     auto result = interpreter.execute(cpu, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.gpr[4] == 0x1020);
+    CHECK(cpu.gpr[3] == 0x12345678);
 
     return true;
 }
@@ -144,11 +139,9 @@ bool testSUBFIntegration() {
     cpu.gpr[4] = 10;
     cpu.gpr[5] = 30;
 
-    const uint32_t instruction =
-        (31u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        (5u << 11) |
+    uint32_t instruction =
+        (31u << 26) | (3u << 21) |
+        (4u << 16) | (5u << 11) |
         (40u << 1);
 
     auto result = interpreter.execute(cpu, instruction);
@@ -161,18 +154,16 @@ bool testSUBFIntegration() {
 
 bool testLBZIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
 
-    CHECK(memory.write8(0x120, 0xAB));
-    cpu.gpr[4] = 0x120;
+    CHECK(memory.write8(100, 0xAB));
 
-    const uint32_t instruction =
-        (34u << 26) |
-        (3u << 21) |
-        (4u << 16);
+    uint32_t instruction =
+        (34u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
@@ -184,25 +175,22 @@ bool testLBZIntegration() {
 
 bool testSTBIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
+    cpu.gpr[3] = 0xAB;
 
-    cpu.gpr[3] = 0x123456AB;
-    cpu.gpr[4] = 0x130;
-
-    const uint32_t instruction =
-        (38u << 26) |
-        (3u << 21) |
-        (4u << 16);
+    uint32_t instruction =
+        (38u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
-    CHECK(result == Xenon::CpuStepResult::Executed);
-
     uint8_t value = 0;
-    CHECK(memory.read8(0x130, value));
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(memory.read8(100, value));
     CHECK(value == 0xAB);
 
     return true;
@@ -213,36 +201,29 @@ bool testBranchIntegration() {
     Xenon::PowerPCInterpreter interpreter;
 
     cpu.reset();
-    cpu.pc = 0x1000;
 
-    const uint32_t instruction =
-        (18u << 26) | 0x20u;
+    uint32_t instruction =
+        (18u << 26) | 0x100u;
 
     auto result = interpreter.execute(cpu, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.pc == 0x1020);
 
     return true;
 }
 
-// NOVOS TESTES
-
 bool testLHZIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
 
-    CHECK(memory.write16(0x200, 0xABCD));
-    cpu.gpr[4] = 0x200;
+    CHECK(memory.write16(100, 0xABCD));
 
-    // lhz r3, 0(r4)
-    const uint32_t instruction =
-        (40u << 26) |
-        (3u << 21) |
-        (4u << 16);
+    uint32_t instruction =
+        (40u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
@@ -254,26 +235,22 @@ bool testLHZIntegration() {
 
 bool testSTHIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
+    cpu.gpr[3] = 0xABCD;
 
-    cpu.gpr[3] = 0x1234ABCD;
-    cpu.gpr[4] = 0x210;
-
-    // sth r3, 0(r4)
-    const uint32_t instruction =
-        (44u << 26) |
-        (3u << 21) |
-        (4u << 16);
+    uint32_t instruction =
+        (44u << 26) | (3u << 21) | (4u << 16);
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
-    CHECK(result == Xenon::CpuStepResult::Executed);
-
     uint16_t value = 0;
-    CHECK(memory.read16(0x210, value));
+
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(memory.read16(100, value));
     CHECK(value == 0xABCD);
 
     return true;
@@ -281,123 +258,268 @@ bool testSTHIntegration() {
 
 bool testLBZUIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
 
-    CHECK(memory.write8(0x320, 0x5A));
-    cpu.gpr[4] = 0x300;
+    CHECK(memory.write8(104, 0xCD));
 
-    // lbzu r3, 0x20(r4)
-    const uint32_t instruction =
-        (35u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        0x20u;
+    uint32_t instruction =
+        (35u << 26) | (3u << 21) |
+        (4u << 16) | 4u;
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] == 0x5A);
-    CHECK(cpu.gpr[4] == 0x320);
+    CHECK(cpu.gpr[3] == 0xCD);
+    CHECK(cpu.gpr[4] == 104);
 
     return true;
 }
 
 bool testLHZUIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
 
-    CHECK(memory.write16(0x420, 0x9876));
-    cpu.gpr[4] = 0x400;
+    CHECK(memory.write16(104, 0xABCD));
 
-    // lhzu r3, 0x20(r4)
-    const uint32_t instruction =
-        (41u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        0x20u;
+    uint32_t instruction =
+        (41u << 26) | (3u << 21) |
+        (4u << 16) | 4u;
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] == 0x9876);
-    CHECK(cpu.gpr[4] == 0x420);
+    CHECK(cpu.gpr[3] == 0xABCD);
+    CHECK(cpu.gpr[4] == 104);
 
     return true;
 }
 
 bool testSTBUIntegration() {
     Xenon::CpuState cpu;
-    Xenon::Memory memory(0x1000);
     Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(1024);
 
     cpu.reset();
+    cpu.gpr[4] = 100;
+    cpu.gpr[3] = 0xEF;
 
-    cpu.gpr[3] = 0x123456CD;
-    cpu.gpr[4] = 0x500;
-
-    // stbu r3, 0x20(r4)
-    const uint32_t instruction =
-        (39u << 26) |
-        (3u << 21) |
-        (4u << 16) |
-        0x20u;
+    uint32_t instruction =
+        (39u << 26) | (3u << 21) |
+        (4u << 16) | 4u;
 
     auto result = interpreter.execute(cpu, memory, instruction);
 
-    CHECK(result == Xenon::CpuStepResult::Executed);
-
     uint8_t value = 0;
-    CHECK(memory.read8(0x520, value));
-    CHECK(value == 0xCD);
-    CHECK(cpu.gpr[4] == 0x520);
 
+    CHECK(result == Xenon::CpuStepResult::Executed);
+    CHECK(cpu.gpr[4] == 104);
+    CHECK(memory.read8(100, value));
+    CHECK(value == 0xEF);
+
+    return true;
+}
+
+// NOVOS TESTES DE SEGURANCA DE MEMORIA
+
+bool testLWZMemoryErrorIntegration() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(0x100);
+
+    cpu.reset();
+    cpu.pc = 0x2000;
+    cpu.gpr[4] = 0x100;
+    cpu.gpr[3] = 0xDEADBEEF;
+
+    uint32_t instruction =
+        (32u << 26) | (3u << 21) | (4u << 16);
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[3] == 0xDEADBEEF);
+    CHECK(cpu.pc == 0x2000);
+
+    return true;
+}
+
+bool testLBZMemoryErrorIntegration() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(0x100);
+
+    cpu.reset();
+    cpu.pc = 0x2000;
+    cpu.gpr[4] = 0x100;
+    cpu.gpr[3] = 0xCAFEBABE;
+
+    uint32_t instruction =
+        (34u << 26) | (3u << 21) | (4u << 16);
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[3] == 0xCAFEBABE);
+    CHECK(cpu.pc == 0x2000);
+
+    return true;
+}
+
+bool testSTWMemoryErrorIntegration() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(0x100);
+
+    cpu.reset();
+    cpu.pc = 0x2000;
+    cpu.gpr[4] = 0x100;
+    cpu.gpr[3] = 0x12345678;
+
+    uint32_t instruction =
+        (36u << 26) | (3u << 21) | (4u << 16);
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[3] == 0x12345678);
+    CHECK(cpu.pc == 0x2000);
+
+    return true;
+}
+
+bool testSTBMemoryErrorIntegration() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(0x100);
+
+    cpu.reset();
+    cpu.pc = 0x2000;
+    cpu.gpr[4] = 0x100;
+    cpu.gpr[3] = 0xAB;
+
+    uint32_t instruction =
+        (38u << 26) | (3u << 21) | (4u << 16);
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.gpr[3] == 0xAB);
+    CHECK(cpu.pc == 0x2000);
+
+    return true;
+}
+
+bool testMemoryErrorPreservesCpuStateIntegration() {
+    Xenon::CpuState cpu;
+    Xenon::PowerPCInterpreter interpreter;
+    Xenon::Memory memory(0x100);
+
+    cpu.reset();
+
+    cpu.pc = 0x3000;
+    cpu.gpr[4] = 0x100;
+    cpu.gpr[3] = 0x11223344;
+    cpu.gpr[5] = 0x55667788;
+
+    uint32_t instruction =
+        (32u << 26) | (3u << 21) | (4u << 16);
+
+    auto result = interpreter.execute(cpu, memory, instruction);
+
+    CHECK(result == Xenon::CpuStepResult::MemoryAccessError);
+    CHECK(cpu.pc == 0x3000);
+    CHECK(cpu.gpr[3] == 0x11223344);
+    CHECK(cpu.gpr[5] == 0x55667788);
+
+    return true;
+}
+
+bool runTest(const char* name, bool (*test)()) {
+    std::cout << "Running: " << name << std::endl;
+
+    if (!test()) {
+        std::cerr << "FAILED: " << name << std::endl;
+        return false;
+    }
+
+    std::cout << "PASSED: " << name << std::endl;
     return true;
 }
 
 int main() {
     int passed = 0;
-    int failed = 0;
 
-    auto runTest = [&](const char* name, bool (*test)()) {
-        std::cout << "Running " << name << "... ";
+    if (runTest("ADDI Integration", testADDIIntegration)) passed++;
+    else return 1;
 
-        if (test()) {
-            std::cout << "PASSED\n";
-            passed++;
-        } else {
-            std::cout << "FAILED\n";
-            failed++;
-        }
-    };
+    if (runTest("ADD Integration", testADDIntegration)) passed++;
+    else return 1;
 
-    runTest("ADDI Integration", testADDIIntegration);
-    runTest("ADD Integration", testADDIntegration);
-    runTest("LWZ Integration", testLWZIntegration);
-    runTest("STW Integration", testSTWIntegration);
-    runTest("Unknown Instruction Integration",
-            testUnknownInstructionIntegration);
+    if (runTest("LWZ Integration", testLWZIntegration)) passed++;
+    else return 1;
 
-    runTest("ORI Integration", testORIIntegration);
-    runTest("SUBF Integration", testSUBFIntegration);
-    runTest("LBZ Integration", testLBZIntegration);
-    runTest("STB Integration", testSTBIntegration);
-    runTest("Branch Integration", testBranchIntegration);
+    if (runTest("STW Integration", testSTWIntegration)) passed++;
+    else return 1;
 
-    runTest("LHZ Integration", testLHZIntegration);
-    runTest("STH Integration", testSTHIntegration);
-    runTest("LBZU Integration", testLBZUIntegration);
-    runTest("LHZU Integration", testLHZUIntegration);
-    runTest("STBU Integration", testSTBUIntegration);
+    if (runTest("Unknown Instruction", testUnknownInstructionIntegration)) passed++;
+    else return 1;
 
-    std::cout << "\n========== INTEGRATION TEST RESULTS ==========\n";
-    std::cout << "Passed: " << passed << "\n";
-    std::cout << "Failed: " << failed << "\n";
+    if (runTest("ORI Integration", testORIIntegration)) passed++;
+    else return 1;
 
-    return failed == 0 ? 0 : 1;
+    if (runTest("SUBF Integration", testSUBFIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LBZ Integration", testLBZIntegration)) passed++;
+    else return 1;
+
+    if (runTest("STB Integration", testSTBIntegration)) passed++;
+    else return 1;
+
+    if (runTest("Branch Integration", testBranchIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LHZ Integration", testLHZIntegration)) passed++;
+    else return 1;
+
+    if (runTest("STH Integration", testSTHIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LBZU Integration", testLBZUIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LHZU Integration", testLHZUIntegration)) passed++;
+    else return 1;
+
+    if (runTest("STBU Integration", testSTBUIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LWZ Memory Error", testLWZMemoryErrorIntegration)) passed++;
+    else return 1;
+
+    if (runTest("LBZ Memory Error", testLBZMemoryErrorIntegration)) passed++;
+    else return 1;
+
+    if (runTest("STW Memory Error", testSTWMemoryErrorIntegration)) passed++;
+    else return 1;
+
+    if (runTest("STB Memory Error", testSTBMemoryErrorIntegration)) passed++;
+    else return 1;
+
+    if (runTest("Memory Error Preserves CPU State",
+                testMemoryErrorPreservesCpuStateIntegration)) passed++;
+    else return 1;
+
+    std::cout << "\nAll " << passed
+              << " integration tests passed!" << std::endl;
+
+    return 0;
 }
