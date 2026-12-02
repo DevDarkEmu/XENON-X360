@@ -73,7 +73,7 @@ int main() {
     interpreter.execute(cpu, makeSRAWI(4, 3, 1, true));
 
     // Resultado positivo: CR0 deve indicar GT.
-    assert((cpu.cr >> 28) == 0x2u);
+    assert(((cpu.cr >> 28) & 0xFu) == 0x4u);
 
     std::cout << "SRAWI Runtime Tests passed!\n";
 
