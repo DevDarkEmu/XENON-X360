@@ -650,6 +650,36 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        case PowerPCInstructionType::MULHWU: {
+
+            const uint64_t a =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.ra]
+                );
+
+            const uint64_t b =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.rb]
+                );
+
+            const uint64_t product = a * b;
+
+            const uint32_t result =
+                static_cast<uint32_t>(
+                    product >> 32
+                );
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         default:
             return CpuStepResult::UnsupportedInstruction;
     }
