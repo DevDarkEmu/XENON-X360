@@ -244,3 +244,14 @@ add_test(
     NAME XENON_DIVWU_Tests
     COMMAND xenon_divwu_tests
 )
+
+add_executable(xenon_srw_decoder_tests
+    tests/PowerPCSRWDecoderTests.cpp
+)
+
+target_link_libraries(xenon_srw_decoder_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_SRW_Decoder_Tests
+    COMMAND xenon_srw_decoder_tests
+)
