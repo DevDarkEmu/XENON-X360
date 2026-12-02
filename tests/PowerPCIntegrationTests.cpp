@@ -112,7 +112,6 @@ bool testUnknownInstructionIntegration() {
     return true;
 }
 
-// ORI CORRIGIDO
 bool testORIIntegration() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -120,6 +119,7 @@ bool testORIIntegration() {
     cpu.reset();
     cpu.gpr[4] = 0x12340000;
 
+    // RS = r4 (origem), RA = r3 (destino)
     uint32_t instruction =
         (24u << 26) | (4u << 21) |
         (3u << 16) | 0x5678u;
@@ -303,6 +303,7 @@ bool testLHZUIntegration() {
     return true;
 }
 
+// STBU CORRIGIDO: verifica o endereco 104.
 bool testSTBUIntegration() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
@@ -322,7 +323,7 @@ bool testSTBUIntegration() {
 
     CHECK(result == Xenon::CpuStepResult::Executed);
     CHECK(cpu.gpr[4] == 104);
-    CHECK(memory.read8(100, value));
+    CHECK(memory.read8(104, value));
     CHECK(value == 0xEF);
 
     return true;
