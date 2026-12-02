@@ -33,6 +33,7 @@ enum class PowerPCInstructionType {
     MULLD,
     SRW,
     DIVW,
+    DIVWU,
 
     LWZ,
     LBZ,
