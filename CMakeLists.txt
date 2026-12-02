@@ -97,10 +97,12 @@ add_executable(xenon_divw_tests tests/PowerPCDIVWTests.cpp)
 target_link_libraries(xenon_divw_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVW_Tests COMMAND xenon_divw_tests)
 
+# DIVWU Decoder
 add_executable(xenon_divwu_decoder_tests tests/PowerPCDIVWUDecoderTests.cpp)
-target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
-add_test(NAME XENON_DIVWU_Tests COMMAND xenon_divwu_tests)
+target_link_libraries(xenon_divwu_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_DIVWU_Decoder_Tests COMMAND xenon_divwu_decoder_tests)
 
+# DIVWU Runtime
 add_executable(xenon_divwu_tests tests/PowerPCDIVWUTests.cpp)
 target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVWU_Tests COMMAND xenon_divwu_tests)
