@@ -635,7 +635,6 @@ CpuStepResult PowerPCInterpreter::execute(
                 }
             }
 
-            // SRAWI grava o resultado com extensão de sinal.
             cpu.gpr[decoded.ra] =
                 static_cast<uint64_t>(
                     static_cast<int64_t>(
@@ -643,7 +642,6 @@ CpuStepResult PowerPCInterpreter::execute(
                     )
                 );
 
-            // Atualiza CA (bit 29 do XER).
             const uint32_t carryBit =
                 1u << 29;
 
@@ -663,6 +661,7 @@ CpuStepResult PowerPCInterpreter::execute(
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::NAND:
+        case PowerPCInstructionType::NOR:
         case PowerPCInstructionType::XOR:
         case PowerPCInstructionType::OR:
         case PowerPCInstructionType::ADD:
@@ -715,6 +714,15 @@ CpuStepResult PowerPCInterpreter::execute(
                 case PowerPCInstructionType::NAND: {
 
                     result = ~(source & b);
+
+                    cpu.gpr[decoded.ra] = result;
+
+                    break;
+                }
+
+                case PowerPCInstructionType::NOR: {
+
+                    result = ~(source | b);
 
                     cpu.gpr[decoded.ra] = result;
 
