@@ -1,6 +1,8 @@
 #include "PowerPCInterpreter.h"
 #include "PowerPCDecoder.h"
 
+#include <cstdint>
+
 namespace Xenon {
 
 CpuStepResult PowerPCInterpreter::execute(
@@ -604,6 +606,40 @@ CpuStepResult PowerPCInterpreter::execute(
                 default:
                     return CpuStepResult::UnsupportedInstruction;
             }
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        case PowerPCInstructionType::MULHW: {
+
+            const int64_t a =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.ra]
+                    )
+                );
+
+            const int64_t b =
+                static_cast<int32_t>(
+                    static_cast<uint32_t>(
+                        cpu.gpr[decoded.rb]
+                    )
+                );
+
+            const int64_t product = a * b;
+
+            const uint32_t result =
+                static_cast<uint32_t>(
+                    static_cast<uint64_t>(product) >> 32
+                );
+
+            cpu.gpr[decoded.rt] = result;
 
             if (decoded.record) {
                 updateCr0(result);
