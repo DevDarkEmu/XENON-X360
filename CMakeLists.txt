@@ -102,3 +102,16 @@ add_test(
     NAME XENON_Compare64_Tests
     COMMAND xenon_compare64_tests
 )
+
+add_executable(xenon_mulld_decoder_tests
+    tests/PowerPCMULLDDecoderTests.cpp
+)
+
+target_link_libraries(xenon_mulld_decoder_tests PRIVATE
+    xenon_core
+)
+
+add_test(
+    NAME XENON_MULLD_Decoder_Tests
+    COMMAND xenon_mulld_decoder_tests
+)
