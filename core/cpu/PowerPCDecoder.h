@@ -23,6 +23,7 @@ enum class PowerPCInstructionType {
     CMP,
     SLW,
     AND,
+    NAND,
     XOR,
     OR,
     ADD,
