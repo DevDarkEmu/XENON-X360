@@ -134,3 +134,25 @@ add_test(
     NAME XENON_MULHW_Tests
     COMMAND xenon_mulhw_tests
 )
+
+add_executable(xenon_mulhwu_decoder_tests
+    tests/PowerPCMULHWUDecoderTests.cpp
+)
+
+target_link_libraries(xenon_mulhwu_decoder_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_MULHWU_Decoder_Tests
+    COMMAND xenon_mulhwu_decoder_tests
+)
+
+add_executable(xenon_mulhwu_tests
+    tests/PowerPCMULHWUTests.cpp
+)
+
+target_link_libraries(xenon_mulhwu_tests PRIVATE xenon_core)
+
+add_test(
+    NAME XENON_MULHWU_Tests
+    COMMAND xenon_mulhwu_tests
+)
