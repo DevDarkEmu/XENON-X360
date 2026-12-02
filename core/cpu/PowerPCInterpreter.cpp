@@ -335,7 +335,8 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::B: {
 
-            const uint32_t oldPc = cpu.pc;
+            const uint32_t oldPc =
+                static_cast<uint32_t>(cpu.pc);
 
             const uint32_t target = decoded.absolute
                 ? static_cast<uint32_t>(
@@ -356,7 +357,8 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::BC: {
 
-            const uint32_t oldPc = cpu.pc;
+            const uint32_t oldPc =
+                static_cast<uint32_t>(cpu.pc);
 
             if (branchCondition(true)) {
 
@@ -383,7 +385,8 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::BCLR: {
 
-            const uint32_t oldPc = cpu.pc;
+            const uint32_t oldPc =
+                static_cast<uint32_t>(cpu.pc);
 
             const uint32_t target =
                 static_cast<uint32_t>(cpu.lr) & ~0x03u;
@@ -405,7 +408,8 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::BCCTR: {
 
-            const uint32_t oldPc = cpu.pc;
+            const uint32_t oldPc =
+                static_cast<uint32_t>(cpu.pc);
 
             if ((decoded.bo & 0x04) == 0) {
                 return CpuStepResult::UnsupportedInstruction;
@@ -604,7 +608,8 @@ CpuStepResult PowerPCInterpreter::execute(
         case PowerPCInstructionType::ADD:
         case PowerPCInstructionType::SUBF:
         case PowerPCInstructionType::MULLW:
-        case PowerPCInstructionType::SRW: {
+        case PowerPCInstructionType::SRW:
+        case PowerPCInstructionType::SRAW: {
 
             const uint32_t a =
                 static_cast<uint32_t>(
@@ -701,6 +706,63 @@ CpuStepResult PowerPCInterpreter::execute(
                         : source >> shift;
 
                     cpu.gpr[decoded.ra] = result;
+
+                    break;
+                }
+
+                case PowerPCInstructionType::SRAW: {
+
+                    const uint32_t shift = b & 0x3Fu;
+
+                    const bool negative =
+                        (source & 0x80000000u) != 0;
+
+                    bool carry = false;
+
+                    if (shift == 0) {
+
+                        result = source;
+                    }
+                    else if (shift < 32) {
+
+                        result = source >> shift;
+
+                        if (negative) {
+
+                            result |=
+                                (~uint32_t{0}) << (32u - shift);
+
+                            const uint32_t discardedMask =
+                                (uint32_t{1} << shift) - 1u;
+
+                            carry =
+                                (source & discardedMask) != 0;
+                        }
+                    }
+                    else {
+
+                        result = negative
+                            ? 0xFFFFFFFFu
+                            : 0u;
+
+                        carry =
+                            negative &&
+                            (source != 0xFFFFFFFFu);
+                    }
+
+                    cpu.gpr[decoded.ra] =
+                        static_cast<uint64_t>(
+                            static_cast<int64_t>(
+                                static_cast<int32_t>(result)
+                            )
+                        );
+
+                    const uint32_t carryBit =
+                        1u << 29;
+
+                    cpu.xer =
+                        (cpu.xer & ~carryBit) |
+                        (carry ? carryBit : 0u);
 
                     break;
                 }
