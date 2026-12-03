@@ -660,6 +660,7 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
+        case PowerPCInstructionType::ANDC:
         case PowerPCInstructionType::NAND:
         case PowerPCInstructionType::NOR:
         case PowerPCInstructionType::ORC:
@@ -707,6 +708,16 @@ CpuStepResult PowerPCInterpreter::execute(
                 case PowerPCInstructionType::AND: {
 
                     result = source & b;
+
+                    cpu.gpr[decoded.ra] = result;
+
+                    break;
+                }
+
+                // ANDC: RA = RS & ~RB.
+                case PowerPCInstructionType::ANDC: {
+
+                    result = source & ~b;
 
                     cpu.gpr[decoded.ra] = result;
 
