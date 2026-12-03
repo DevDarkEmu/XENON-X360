@@ -239,3 +239,8 @@ add_test(NAME XENON_ANDC_Decoder_Tests COMMAND xenon_andc_decoder_tests)
 add_executable(xenon_andis_tests tests/PowerPCANDISTests.cpp)
 target_link_libraries(xenon_andis_tests PRIVATE xenon_core)
 add_test(NAME XENON_ANDIS_Tests COMMAND xenon_andis_tests)
+
+# ANDI Decoder and Runtime
+add_executable(xenon_andi_tests tests/PowerPCANDITests.cpp)
+target_link_libraries(xenon_andi_tests PRIVATE xenon_core)
+add_test(NAME XENON_ANDI_Tests COMMAND xenon_andi_tests)
