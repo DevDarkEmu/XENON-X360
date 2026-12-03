@@ -60,6 +60,14 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
+        // XORI: RA = RS ^ UIMM
+        case 26:
+            decoded.type = PowerPCInstructionType::XORI;
+            decoded.immediate =
+                static_cast<int32_t>(instruction & 0xFFFFu);
+            decoded.record = false;
+            break;
+
         // ANDI: RA = RS & UIMM
         case 28:
             decoded.type = PowerPCInstructionType::ANDI;
