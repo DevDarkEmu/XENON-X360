@@ -212,6 +212,11 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::ADDE;
                     break;
 
+                // ADDZE: XO 202
+                case 202:
+                    decoded.type = PowerPCInstructionType::ADDZE;
+                    break;
+
                 case 40:
                     decoded.type = PowerPCInstructionType::SUBF;
                     break;
