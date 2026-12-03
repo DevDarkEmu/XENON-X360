@@ -224,3 +224,8 @@ add_test(NAME XENON_ORC_Tests COMMAND xenon_orc_tests)
 add_executable(xenon_eqv_decoder_tests tests/PowerPCEQVDecoderTests.cpp)
 target_link_libraries(xenon_eqv_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_EQV_Decoder_Tests COMMAND xenon_eqv_decoder_tests)
+
+# EQV Runtime
+add_executable(xenon_eqv_tests tests/PowerPCEQVTests.cpp)
+target_link_libraries(xenon_eqv_tests PRIVATE xenon_core)
+add_test(NAME XENON_EQV_Tests COMMAND xenon_eqv_tests)
