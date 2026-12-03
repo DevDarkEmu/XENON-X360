@@ -165,7 +165,7 @@ add_executable(xenon_and_tests tests/PowerPCANDTests.cpp)
 target_link_libraries(xenon_and_tests PRIVATE xenon_core)
 add_test(NAME XENON_AND_Tests COMMAND xenon_and_tests)
 
-# OR Decoder
+# OR Runtime
 add_executable(xenon_or_tests tests/PowerPCORTests.cpp)
 target_link_libraries(xenon_or_tests PRIVATE xenon_core)
 add_test(NAME XENON_OR_Tests COMMAND xenon_or_tests)
@@ -294,3 +294,8 @@ add_test(NAME XENON_ADDC_Tests COMMAND xenon_addc_tests)
 add_executable(xenon_adde_decoder_tests tests/PowerPCADDEDecoderTests.cpp)
 target_link_libraries(xenon_adde_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_ADDE_Decoder_Tests COMMAND xenon_adde_decoder_tests)
+
+# ADDE Runtime
+add_executable(xenon_adde_tests tests/PowerPCADDETests.cpp)
+target_link_libraries(xenon_adde_tests PRIVATE xenon_core)
+add_test(NAME XENON_ADDE_Tests COMMAND xenon_adde_tests)
