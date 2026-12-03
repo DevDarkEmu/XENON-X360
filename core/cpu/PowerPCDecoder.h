@@ -26,6 +26,7 @@ enum class PowerPCInstructionType {
     NAND,
     NOR,
     ORC,
+    EQV,
     XOR,
     OR,
     ADD,
