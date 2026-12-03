@@ -39,6 +39,31 @@ CpuStepResult PowerPCInterpreter::execute(
                 (condition << 28);
         };
 
+    const auto updateCr0_64 =
+        [&cpu](uint64_t result) {
+
+            uint32_t condition = 0;
+
+            if ((result & 0x8000000000000000ULL) != 0) {
+                condition = 0x8;
+            }
+            else if (result == 0) {
+                condition = 0x2;
+            }
+            else {
+                condition = 0x4;
+            }
+
+            const uint32_t so =
+                (cpu.xer >> 31) & 1u;
+
+            condition |= so;
+
+            cpu.cr =
+                (cpu.cr & 0x0FFFFFFFu) |
+                (condition << 28);
+        };
+
     const auto updateCompareField =
         [&cpu, &decoded](uint32_t condition) {
 
@@ -651,6 +676,29 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // ADD: RT = GPR[RA] + GPR[RB] (64 bits).
+        case PowerPCInstructionType::ADD: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t b =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t result =
+                a + b;
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         // SUBF: RT = GPR[RB] - GPR[RA] (64 bits).
         case PowerPCInstructionType::SUBF: {
 
@@ -868,7 +916,6 @@ CpuStepResult PowerPCInterpreter::execute(
         case PowerPCInstructionType::EQV:
         case PowerPCInstructionType::XOR:
         case PowerPCInstructionType::OR:
-        case PowerPCInstructionType::ADD:
         case PowerPCInstructionType::MULLW:
         case PowerPCInstructionType::SRW:
         case PowerPCInstructionType::SRAW: {
@@ -974,15 +1021,6 @@ CpuStepResult PowerPCInterpreter::execute(
                     result = source | b;
 
                     cpu.gpr[decoded.ra] = result;
-
-                    break;
-                }
-
-                case PowerPCInstructionType::ADD: {
-
-                    result = a + b;
-
-                    cpu.gpr[rt] = result;
 
                     break;
                 }
