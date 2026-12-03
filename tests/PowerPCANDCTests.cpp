@@ -96,7 +96,9 @@ static void testANDCRecord() {
     interpreter.execute(cpu, instruction);
 
     assert(cpu.gpr[2] == 0xF000F000);
-    assert((cpu.cr & 0xF0000000u) == 0x40000000u);
+
+    // Resultado negativo: CR0 deve indicar LT.
+    assert((cpu.cr & 0xF0000000u) == 0x80000000u);
 }
 
 int main() {
