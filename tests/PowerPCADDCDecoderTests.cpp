@@ -1,304 +1,105 @@
+#include <cstdint>
+#include <iostream>
+
 #include "PowerPCDecoder.h"
 
-namespace Xenon {
-
-DecodedInstruction PowerPCDecoder::decode(
-    uint32_t instruction
-) {
-    DecodedInstruction decoded{};
-
-    decoded.opcode = instruction >> 26;
-
-    decoded.rt = (instruction >> 21) & 0x1F;
-    decoded.ra = (instruction >> 16) & 0x1F;
-    decoded.rb = (instruction >> 11) & 0x1F;
-
-    decoded.immediate =
-        static_cast<int16_t>(instruction & 0xFFFF);
-
-    decoded.absolute = (instruction & 0x02) != 0;
-    decoded.link = (instruction & 0x01) != 0;
-    decoded.record = (instruction & 0x01) != 0;
-
-    switch (decoded.opcode) {
-
-        case 7:
-            decoded.type = PowerPCInstructionType::MULLI;
-            break;
-
-        case 10:
-            decoded.type = PowerPCInstructionType::CMPLI;
-            decoded.bf = (instruction >> 23) & 0x07;
-            decoded.compare64 =
-                (instruction & 0x00200000u) != 0;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            break;
-
-        case 11:
-            decoded.type = PowerPCInstructionType::CMPI;
-            decoded.bf = (instruction >> 23) & 0x07;
-            decoded.compare64 =
-                (instruction & 0x00200000u) != 0;
-            break;
-
-        case 14:
-            decoded.type = PowerPCInstructionType::ADDI;
-            break;
-
-        case 15:
-            decoded.type = PowerPCInstructionType::ADDIS;
-            break;
-
-        case 24:
-            decoded.type = PowerPCInstructionType::ORI;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = false;
-            break;
-
-        case 25:
-            decoded.type = PowerPCInstructionType::ORIS;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = false;
-            break;
-
-        case 26:
-            decoded.type = PowerPCInstructionType::XORI;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = false;
-            break;
-
-        case 27:
-            decoded.type = PowerPCInstructionType::XORIS;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = false;
-            break;
-
-        case 28:
-            decoded.type = PowerPCInstructionType::ANDI;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = true;
-            break;
-
-        case 29:
-            decoded.type = PowerPCInstructionType::ANDIS;
-            decoded.immediate =
-                static_cast<int32_t>(instruction & 0xFFFFu);
-            decoded.record = true;
-            break;
-
-        case 18: {
-            decoded.type = PowerPCInstructionType::B;
-
-            uint32_t displacement =
-                instruction & 0x03FFFFFC;
-
-            if (displacement & 0x02000000) {
-                displacement |= 0xFC000000;
-            }
-
-            decoded.branchDisplacement =
-                static_cast<int32_t>(displacement);
-
-            break;
-        }
-
-        case 16: {
-            decoded.type = PowerPCInstructionType::BC;
-
-            decoded.bo = (instruction >> 21) & 0x1F;
-            decoded.bi = (instruction >> 16) & 0x1F;
-
-            uint32_t displacement =
-                instruction & 0x0000FFFC;
-
-            if (displacement & 0x00008000) {
-                displacement |= 0xFFFF0000;
-            }
-
-            decoded.branchDisplacement =
-                static_cast<int32_t>(displacement);
-
-            break;
-        }
-
-        case 19: {
-            decoded.xo = (instruction >> 1) & 0x3FF;
-
-            decoded.bo = (instruction >> 21) & 0x1F;
-            decoded.bi = (instruction >> 16) & 0x1F;
-
-            if (decoded.xo == 16) {
-                decoded.type = PowerPCInstructionType::BCLR;
-            }
-            else if (decoded.xo == 528) {
-                decoded.type = PowerPCInstructionType::BCCTR;
-            }
-
-            break;
-        }
-
-        case 31: {
-            decoded.xo = (instruction >> 1) & 0x3FF;
-
-            switch (decoded.xo) {
-
-                case 0:
-                    decoded.type = PowerPCInstructionType::CMP;
-                    decoded.bf = (instruction >> 23) & 0x07;
-                    decoded.compare64 =
-                        (instruction & 0x00200000u) != 0;
-                    break;
-
-                case 32:
-                    decoded.type = PowerPCInstructionType::CMPL;
-                    decoded.bf = (instruction >> 23) & 0x07;
-                    decoded.compare64 =
-                        (instruction & 0x00200000u) != 0;
-                    break;
-
-                case 24:
-                    decoded.type = PowerPCInstructionType::SLW;
-                    break;
-
-                case 28:
-                    decoded.type = PowerPCInstructionType::AND;
-                    break;
-
-                case 60:
-                    decoded.type = PowerPCInstructionType::ANDC;
-                    break;
-
-                case 476:
-                    decoded.type = PowerPCInstructionType::NAND;
-                    break;
-
-                case 124:
-                    decoded.type = PowerPCInstructionType::NOR;
-                    break;
-
-                case 412:
-                    decoded.type = PowerPCInstructionType::ORC;
-                    break;
-
-                case 284:
-                    decoded.type = PowerPCInstructionType::EQV;
-                    break;
-
-                case 316:
-                    decoded.type = PowerPCInstructionType::XOR;
-                    break;
-
-                case 444:
-                    decoded.type = PowerPCInstructionType::OR;
-                    break;
-
-                case 266:
-                    decoded.type = PowerPCInstructionType::ADD;
-                    break;
-
-                // ADDC: XO 10
-                case 10:
-                    decoded.type = PowerPCInstructionType::ADDC;
-                    break;
-
-                case 40:
-                    decoded.type = PowerPCInstructionType::SUBF;
-                    break;
-
-                case 235:
-                    decoded.type = PowerPCInstructionType::MULLW;
-                    break;
-
-                case 75:
-                    decoded.type = PowerPCInstructionType::MULHW;
-                    break;
-
-                case 11:
-                    decoded.type = PowerPCInstructionType::MULHWU;
-                    break;
-
-                case 233:
-                    decoded.type = PowerPCInstructionType::MULLD;
-                    break;
-
-                case 536:
-                    decoded.type = PowerPCInstructionType::SRW;
-                    break;
-
-                case 792:
-                    decoded.type = PowerPCInstructionType::SRAW;
-                    break;
-
-                case 824:
-                    decoded.type = PowerPCInstructionType::SRAWI;
-                    break;
-
-                case 491:
-                    decoded.type = PowerPCInstructionType::DIVW;
-                    break;
-
-                case 459:
-                    decoded.type = PowerPCInstructionType::DIVWU;
-                    break;
-
-                default:
-                    break;
-            }
-
-            break;
-        }
-
-        case 32:
-            decoded.type = PowerPCInstructionType::LWZ;
-            break;
-
-        case 34:
-            decoded.type = PowerPCInstructionType::LBZ;
-            break;
-
-        case 35:
-            decoded.type = PowerPCInstructionType::LBZU;
-            break;
-
-        case 40:
-            decoded.type = PowerPCInstructionType::LHZ;
-            break;
-
-        case 41:
-            decoded.type = PowerPCInstructionType::LHZU;
-            break;
-
-        case 36:
-            decoded.type = PowerPCInstructionType::STW;
-            break;
-
-        case 38:
-            decoded.type = PowerPCInstructionType::STB;
-            break;
-
-        case 39:
-            decoded.type = PowerPCInstructionType::STBU;
-            break;
-
-        case 44:
-            decoded.type = PowerPCInstructionType::STH;
-            break;
-
-        case 45:
-            decoded.type = PowerPCInstructionType::STHU;
-            break;
-
-        default:
-            break;
-    }
-
-    return decoded;
+#define CHECK(condition) \
+    do { \
+        if (!(condition)) { \
+            std::cerr << "TEST FAILED: " << #condition \
+                      << " (line " << __LINE__ << ")\n"; \
+            return false; \
+        } \
+    } while (0)
+
+// ============================================================
+// TESTE 1: RECONHECIMENTO ADDC
+// ============================================================
+
+bool testADDCRecognition() {
+
+    const uint32_t instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (4u << 16) |
+        (5u << 11) |
+        (10u << 1);
+
+    const auto decoded =
+        Xenon::PowerPCDecoder::decode(instruction);
+
+    CHECK(decoded.type ==
+          Xenon::PowerPCInstructionType::ADDC);
+
+    CHECK(decoded.opcode == 31);
+    CHECK(decoded.rt == 3);
+    CHECK(decoded.ra == 4);
+    CHECK(decoded.rb == 5);
+    CHECK(decoded.xo == 10);
+    CHECK(decoded.record == false);
+    CHECK(decoded.supported());
+
+    return true;
 }
 
+// ============================================================
+// TESTE 2: ADDC COM RECORD
+// ============================================================
+
+bool testADDCRecordRecognition() {
+
+    const uint32_t instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (10u << 1) |
+        1u;
+
+    const auto decoded =
+        Xenon::PowerPCDecoder::decode(instruction);
+
+    CHECK(decoded.type ==
+          Xenon::PowerPCInstructionType::ADDC);
+
+    CHECK(decoded.rt == 6);
+    CHECK(decoded.ra == 7);
+    CHECK(decoded.rb == 8);
+    CHECK(decoded.xo == 10);
+    CHECK(decoded.record == true);
+    CHECK(decoded.supported());
+
+    return true;
+}
+
+// ============================================================
+// MAIN
+// ============================================================
+
+int main() {
+
+    int passed = 0;
+    int failed = 0;
+
+    if (testADDCRecognition()) {
+        std::cout << "[PASS] ADDC Recognition\n";
+        passed++;
+    } else {
+        std::cout << "[FAIL] ADDC Recognition\n";
+        failed++;
+    }
+
+    if (testADDCRecordRecognition()) {
+        std::cout << "[PASS] ADDC Record Recognition\n";
+        passed++;
+    } else {
+        std::cout << "[FAIL] ADDC Record Recognition\n";
+        failed++;
+    }
+
+    std::cout << "\nADDC Decoder Tests: "
+              << passed << " passed, "
+              << failed << " failed\n";
+
+    return failed == 0 ? 0 : 1;
 }
