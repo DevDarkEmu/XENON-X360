@@ -128,6 +128,10 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::AND;
                     break;
 
+                case 60:
+                    decoded.type = PowerPCInstructionType::ANDC;
+                    break;
+
                 case 476:
                     decoded.type = PowerPCInstructionType::NAND;
                     break;
