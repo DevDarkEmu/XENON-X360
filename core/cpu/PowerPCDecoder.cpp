@@ -68,6 +68,14 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
+        // XORIS: RA = RS ^ (UIMM << 16)
+        case 27:
+            decoded.type = PowerPCInstructionType::XORIS;
+            decoded.immediate =
+                static_cast<int32_t>(instruction & 0xFFFFu);
+            decoded.record = false;
+            break;
+
         // ANDI: RA = RS & UIMM
         case 28:
             decoded.type = PowerPCInstructionType::ANDI;
