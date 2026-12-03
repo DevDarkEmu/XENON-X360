@@ -120,6 +120,31 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // ADDIS: RT = (RA == 0 ? 0 : GPR[RA]) + (SI << 16).
+        case PowerPCInstructionType::ADDIS: {
+
+            const uint32_t base =
+                (decoded.ra == 0)
+                ? 0
+                : static_cast<uint32_t>(
+                    cpu.gpr[decoded.ra]
+                );
+
+            const uint32_t shiftedImmediate =
+                static_cast<uint32_t>(
+                    decoded.immediate
+                ) << 16;
+
+            const uint32_t result =
+                base + shiftedImmediate;
+
+            cpu.gpr[decoded.rt] = result;
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::MULLI: {
 
             const int32_t a =
