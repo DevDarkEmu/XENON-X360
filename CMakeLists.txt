@@ -117,7 +117,7 @@ add_test(NAME XENON_DIVW_Tests COMMAND xenon_divw_tests)
 
 # DIVWU Decoder
 add_executable(xenon_divwu_decoder_tests tests/PowerPCDIVWUDecoderTests.cpp)
-target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
+target_link_libraries(xenon_divwu_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVWU_Decoder_Tests COMMAND xenon_divwu_decoder_tests)
 
 # DIVWU Runtime
@@ -203,7 +203,7 @@ add_test(NAME XENON_NAND_Tests COMMAND xenon_nand_tests)
 # NOR Decoder
 add_executable(xenon_nor_decoder_tests tests/PowerPCNORDecoderTests.cpp)
 target_link_libraries(xenon_nor_decoder_tests PRIVATE xenon_core)
-add_test(NAME XENON_NOR_Decoder_Tests COMMAND xenon_nor_decoder_tests)
+add_test(NAME XENON_NOR_Decoder_Tests COMMAND xenon_nor_tests)
 
 # NOR Runtime
 add_executable(xenon_nor_tests tests/PowerPCNORTests.cpp)
