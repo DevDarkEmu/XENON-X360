@@ -229,3 +229,8 @@ add_test(NAME XENON_EQV_Decoder_Tests COMMAND xenon_eqv_decoder_tests)
 add_executable(xenon_eqv_tests tests/PowerPCEQVTests.cpp)
 target_link_libraries(xenon_eqv_tests PRIVATE xenon_core)
 add_test(NAME XENON_EQV_Tests COMMAND xenon_eqv_tests)
+
+# ANDC Decoder
+add_executable(xenon_andc_decoder_tests tests/PowerPCANDCTests.cpp)
+target_link_libraries(xenon_andc_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_ANDC_Decoder_Tests COMMAND xenon_andc_decoder_tests)
