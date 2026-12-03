@@ -1,3 +1,4 @@
+#include "PowerPCInterpreter.h"
 #include "PowerPCDecoder.h"
 
 #include <cassert>
@@ -20,42 +21,90 @@ static uint32_t makeANDC(
         (record ? 1u : 0u);
 }
 
-int main() {
+static void testANDCDecoder() {
+    const uint32_t instruction =
+        makeANDC(1, 2, 3);
 
-    // Teste 1: reconhecimento da instrução ANDC.
-    DecodedInstruction decoded =
-        PowerPCDecoder::decode(
-            makeANDC(7, 10, 12)
-        );
+    const DecodedInstruction decoded =
+        PowerPCDecoder::decode(instruction);
 
     assert(decoded.type == PowerPCInstructionType::ANDC);
-    assert(decoded.supported());
-
-    // Teste 2: opcode correto.
-    assert(decoded.opcode == 31);
-
-    // Teste 3: registrador de origem.
-    assert(decoded.rt == 7);
-
-    // Teste 4: registrador de destino.
-    assert(decoded.ra == 10);
-
-    // Teste 5: segundo registrador de origem.
-    assert(decoded.rb == 12);
-
-    // Teste 6: XO correto.
-    assert(decoded.xo == 60);
-
-    // Teste 7: Rc desativado.
+    assert(decoded.rt == 1);
+    assert(decoded.ra == 2);
+    assert(decoded.rb == 3);
     assert(decoded.record == false);
+}
 
-    // Teste 8: Rc ativado.
-    decoded = PowerPCDecoder::decode(
-        makeANDC(7, 10, 12, true)
-    );
+static void testANDCBasic() {
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
 
-    assert(decoded.type == PowerPCInstructionType::ANDC);
-    assert(decoded.record == true);
+    cpu.gpr[1] = 0xF0F0F0F0;
+    cpu.gpr[3] = 0x0FF00FF0;
+
+    const uint32_t instruction =
+        makeANDC(1, 2, 3);
+
+    const CpuStepResult result =
+        interpreter.execute(cpu, instruction);
+
+    assert(result == CpuStepResult::Executed);
+    assert(cpu.gpr[2] == 0xF000F000);
+    assert(cpu.pc == 4);
+}
+
+static void testANDCZero() {
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
+
+    cpu.gpr[1] = 0x00000000;
+    cpu.gpr[3] = 0xFFFFFFFF;
+
+    const uint32_t instruction =
+        makeANDC(1, 2, 3);
+
+    interpreter.execute(cpu, instruction);
+
+    assert(cpu.gpr[2] == 0x00000000);
+}
+
+static void testANDCAllBits() {
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
+
+    cpu.gpr[1] = 0xFFFFFFFF;
+    cpu.gpr[3] = 0x00000000;
+
+    const uint32_t instruction =
+        makeANDC(1, 2, 3);
+
+    interpreter.execute(cpu, instruction);
+
+    assert(cpu.gpr[2] == 0xFFFFFFFF);
+}
+
+static void testANDCRecord() {
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
+
+    cpu.gpr[1] = 0xF0F0F0F0;
+    cpu.gpr[3] = 0x0FF00FF0;
+
+    const uint32_t instruction =
+        makeANDC(1, 2, 3, true);
+
+    interpreter.execute(cpu, instruction);
+
+    assert(cpu.gpr[2] == 0xF000F000);
+    assert((cpu.cr & 0xF0000000u) == 0x40000000u);
+}
+
+int main() {
+    testANDCDecoder();
+    testANDCBasic();
+    testANDCZero();
+    testANDCAllBits();
+    testANDCRecord();
 
     return 0;
 }
