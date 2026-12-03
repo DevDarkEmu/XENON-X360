@@ -166,14 +166,14 @@ target_link_libraries(xenon_and_tests PRIVATE xenon_core)
 add_test(NAME XENON_AND_Tests COMMAND xenon_and_tests)
 
 # OR Decoder
-add_executable(xenon_or_decoder_tests tests/PowerPCORDecoderTests.cpp)
-target_link_libraries(xenon_or_decoder_tests PRIVATE xenon_core)
-add_test(NAME XENON_OR_Decoder_Tests COMMAND xenon_or_decoder_tests)
-
-# OR Runtime
 add_executable(xenon_or_tests tests/PowerPCORTests.cpp)
 target_link_libraries(xenon_or_tests PRIVATE xenon_core)
 add_test(NAME XENON_OR_Tests COMMAND xenon_or_tests)
+
+# OR Decoder
+add_executable(xenon_or_decoder_tests tests/PowerPCORDecoderTests.cpp)
+target_link_libraries(xenon_or_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_OR_Decoder_Tests COMMAND xenon_or_decoder_tests)
 
 # XOR Decoder
 add_executable(xenon_xor_decoder_tests tests/PowerPCXORDecoderTests.cpp)
@@ -289,3 +289,8 @@ add_test(NAME XENON_ADDC_Decoder_Tests COMMAND xenon_addc_decoder_tests)
 add_executable(xenon_addc_tests tests/PowerPCADDCtests.cpp)
 target_link_libraries(xenon_addc_tests PRIVATE xenon_core)
 add_test(NAME XENON_ADDC_Tests COMMAND xenon_addc_tests)
+
+# ADDE Decoder
+add_executable(xenon_adde_decoder_tests tests/PowerPCADDEDecoderTests.cpp)
+target_link_libraries(xenon_adde_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_ADDE_Decoder_Tests COMMAND xenon_adde_decoder_tests)
