@@ -692,7 +692,7 @@ bool testCr0Negative() {
     Xenon::CpuState cpu;
     Xenon::PowerPCInterpreter interpreter;
 
-    cpu.gpr[4] = 0xFFFFFFFFu;
+    cpu.gpr[4] = 0xFFFFFFFFFFFFFFFFULL;
     cpu.gpr[5] = 0;
     cpu.pc = 0xE000;
     cpu.cr = 0x01234567;
@@ -708,7 +708,7 @@ bool testCr0Negative() {
     auto result = interpreter.execute(cpu, instruction);
 
     CHECK(result == Xenon::CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] == 0xFFFFFFFFu);
+    CHECK(cpu.gpr[3] == 0xFFFFFFFFFFFFFFFFULL);
     CHECK(((cpu.cr >> 28) & 0xF) == 0x8);
     CHECK((cpu.cr & 0x0FFFFFFFu) == 0x01234567);
     CHECK(cpu.pc == 0xE004);
