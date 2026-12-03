@@ -117,7 +117,7 @@ add_test(NAME XENON_DIVW_Tests COMMAND xenon_divw_tests)
 
 # DIVWU Decoder
 add_executable(xenon_divwu_decoder_tests tests/PowerPCDIVWUDecoderTests.cpp)
-target_link_libraries(xenon_divwu_decoder_tests PRIVATE xenon_core)
+target_link_libraries(xenon_divwu_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVWU_Decoder_Tests COMMAND xenon_divwu_decoder_tests)
 
 # DIVWU Runtime
@@ -249,3 +249,8 @@ add_test(NAME XENON_ANDI_Tests COMMAND xenon_andi_tests)
 add_executable(xenon_xoris_tests tests/PowerPCXORISTests.cpp)
 target_link_libraries(xenon_xoris_tests PRIVATE xenon_core)
 add_test(NAME XENON_XORIS_Tests COMMAND xenon_xoris_tests)
+
+# ORI Decoder and Runtime
+add_executable(xenon_ori_tests tests/PowerPCORITests.cpp)
+target_link_libraries(xenon_ori_tests PRIVATE xenon_core)
+add_test(NAME XENON_ORI_Tests COMMAND xenon_ori_tests)
