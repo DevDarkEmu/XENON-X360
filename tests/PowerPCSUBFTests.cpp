@@ -57,7 +57,33 @@ static void testSUBFNegativeResult() {
         interpreter.execute(cpu, instruction);
 
     assert(result == CpuStepResult::Executed);
-    assert(cpu.gpr[5] == 0xFFFFFFF6u);
+
+    assert(
+        cpu.gpr[5] ==
+        0xFFFFFFFFFFFFFFF6ULL
+    );
+}
+
+static void testSUBF64BitPreservation() {
+
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
+
+    cpu.gpr[3] = 0x100000000ULL;
+    cpu.gpr[4] = 0x300000000ULL;
+
+    const uint32_t instruction =
+        makeSUBF(5, 3, 4);
+
+    const CpuStepResult result =
+        interpreter.execute(cpu, instruction);
+
+    assert(result == CpuStepResult::Executed);
+
+    assert(
+        cpu.gpr[5] ==
+        0x200000000ULL
+    );
 }
 
 static void testSUBFRecordPositive() {
@@ -106,12 +132,41 @@ static void testSUBFRecordZero() {
     assert((cr0 & 0x2u) != 0);
 }
 
+static void testSUBFRecordNegative() {
+
+    CpuState cpu{};
+    PowerPCInterpreter interpreter;
+
+    cpu.gpr[3] = 20;
+    cpu.gpr[4] = 10;
+
+    const uint32_t instruction =
+        makeSUBF(5, 3, 4, true);
+
+    const CpuStepResult result =
+        interpreter.execute(cpu, instruction);
+
+    assert(result == CpuStepResult::Executed);
+
+    assert(
+        cpu.gpr[5] ==
+        0xFFFFFFFFFFFFFFF6ULL
+    );
+
+    const uint32_t cr0 =
+        (cpu.cr >> 28) & 0xFu;
+
+    assert((cr0 & 0x8u) != 0);
+}
+
 int main() {
 
     testSUBFExecution();
     testSUBFNegativeResult();
+    testSUBF64BitPreservation();
     testSUBFRecordPositive();
     testSUBFRecordZero();
+    testSUBFRecordNegative();
 
     return 0;
 }
