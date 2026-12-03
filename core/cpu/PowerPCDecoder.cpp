@@ -48,6 +48,16 @@ DecodedInstruction PowerPCDecoder::decode(
 
         case 24:
             decoded.type = PowerPCInstructionType::ORI;
+            decoded.immediate =
+                static_cast<int32_t>(instruction & 0xFFFFu);
+            break;
+
+        // ORIS: RA = RS | (UIMM << 16)
+        case 25:
+            decoded.type = PowerPCInstructionType::ORIS;
+            decoded.immediate =
+                static_cast<int32_t>(instruction & 0xFFFFu);
+            decoded.record = false;
             break;
 
         // ANDI: RA = RS & UIMM
