@@ -169,6 +169,31 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // ANDI: RA = RS & UIMM.
+        case PowerPCInstructionType::ANDI: {
+
+            const uint32_t source =
+                static_cast<uint32_t>(
+                    cpu.gpr[decoded.rt]
+                );
+
+            const uint32_t immediate =
+                static_cast<uint32_t>(
+                    decoded.immediate
+                ) & 0xFFFFu;
+
+            const uint32_t result =
+                source & immediate;
+
+            cpu.gpr[decoded.ra] = result;
+
+            updateCr0(result);
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         // ANDIS.: RA = RS & (UIMM << 16).
         case PowerPCInstructionType::ANDIS: {
 
