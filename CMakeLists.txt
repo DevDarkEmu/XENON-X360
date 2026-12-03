@@ -254,3 +254,8 @@ add_test(NAME XENON_ORI_Tests COMMAND xenon_ori_tests)
 add_executable(xenon_addi_tests tests/PowerPCADDITests.cpp)
 target_link_libraries(xenon_addi_tests PRIVATE xenon_core)
 add_test(NAME XENON_ADDI_Tests COMMAND xenon_addi_tests)
+
+# ADDIS Decoder and Runtime
+add_executable(xenon_addis_tests tests/PowerPCADDISTests.cpp)
+target_link_libraries(xenon_addis_tests PRIVATE xenon_core)
+add_test(NAME XENON_ADDIS_Tests COMMAND xenon_addis_tests)
