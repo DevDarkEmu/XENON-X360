@@ -37,6 +37,7 @@ enum class PowerPCInstructionType {
     XOR,
     OR,
     ADD,
+    ADDC,
     SUBF,
     MULLW,
     MULHW,
