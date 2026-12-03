@@ -12,6 +12,7 @@ enum class PowerPCInstructionType {
     ORI,
     ORIS,
     XORI,
+    XORIS,
     ANDI,
     ANDIS,
 
