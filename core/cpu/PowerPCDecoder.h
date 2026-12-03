@@ -11,6 +11,7 @@ enum class PowerPCInstructionType {
     MULLI,
     ORI,
     ORIS,
+    XORI,
     ANDI,
     ANDIS,
 
