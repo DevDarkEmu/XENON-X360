@@ -178,12 +178,7 @@ add_test(NAME XENON_OR_Tests COMMAND xenon_or_tests)
 # XOR Decoder
 add_executable(xenon_xor_decoder_tests tests/PowerPCXORDecoderTests.cpp)
 target_link_libraries(xenon_xor_decoder_tests PRIVATE xenon_core)
-add_test(NAME XENON_XOR_Decoder_Tests COMMAND xenon_xor_decoder_tests)
-
-# XOR Runtime
-add_executable(xenon_xor_tests tests/PowerPCXORTests.cpp)
-target_link_libraries(xenon_xor_tests PRIVATE xenon_core)
-add_test(NAME XENON_XOR_Tests COMMAND xenon_xor_tests)
+add_test(NAME XENON_XOR_Decoder_Tests COMMAND xenon_xor_tests)
 
 # NAND Decoder
 add_executable(xenon_nand_decoder_tests tests/PowerPCNANDDecoderTests.cpp)
@@ -269,3 +264,8 @@ add_test(NAME XENON_SUBF_Decoder_Tests COMMAND xenon_subf_decoder_tests)
 add_executable(xenon_subf_tests tests/PowerPCSUBFTests.cpp)
 target_link_libraries(xenon_subf_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBF_Tests COMMAND xenon_subf_tests)
+
+# ADD Decoder
+add_executable(xenon_add_decoder_tests tests/PowerPCADDDecoderTests.cpp)
+target_link_libraries(xenon_add_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_ADD_Decoder_Tests COMMAND xenon_add_decoder_tests)
