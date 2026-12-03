@@ -274,3 +274,8 @@ add_test(NAME XENON_SUBF_Tests COMMAND xenon_subf_tests)
 add_executable(xenon_add_decoder_tests tests/PowerPCADDDecoderTests.cpp)
 target_link_libraries(xenon_add_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_ADD_Decoder_Tests COMMAND xenon_add_decoder_tests)
+
+# ADD Runtime
+add_executable(xenon_add_tests tests/PowerPCADDTests.cpp)
+target_link_libraries(xenon_add_tests PRIVATE xenon_core)
+add_test(NAME XENON_ADD_Tests COMMAND xenon_add_tests)
