@@ -733,6 +733,52 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // ADDE: RT = GPR[RA] + GPR[RB] + XER[CA].
+        // Atualiza XER[CA] com o carry de saída.
+        case PowerPCInstructionType::ADDE: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t b =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t carryIn =
+                (cpu.xer >> 29) & 1u;
+
+            const uint64_t partialResult =
+                a + b;
+
+            const bool carryAB =
+                partialResult < a;
+
+            const uint64_t result =
+                partialResult + carryIn;
+
+            const bool carryInOverflow =
+                result < partialResult;
+
+            const bool carryOut =
+                carryAB || carryInOverflow;
+
+            cpu.gpr[decoded.rt] = result;
+
+            const uint32_t carryBit =
+                1u << 29;
+
+            cpu.xer =
+                (cpu.xer & ~carryBit) |
+                (carryOut ? carryBit : 0u);
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         // SUBF: RT = GPR[RB] - GPR[RA] (64 bits).
         case PowerPCInstructionType::SUBF: {
 
