@@ -207,6 +207,11 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::ADDC;
                     break;
 
+                // ADDE: XO 138
+                case 138:
+                    decoded.type = PowerPCInstructionType::ADDE;
+                    break;
+
                 case 40:
                     decoded.type = PowerPCInstructionType::SUBF;
                     break;
