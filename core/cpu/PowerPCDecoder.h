@@ -8,6 +8,7 @@ enum class PowerPCInstructionType {
     Unknown,
 
     ADDI,
+    ADDIS,
     MULLI,
     ORI,
     ORIS,
