@@ -151,18 +151,23 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // ORI: RA = RS | UIMM.
         case PowerPCInstructionType::ORI: {
 
-            const uint32_t source = decoded.rt;
-            const uint32_t destination = decoded.ra;
-
-            const uint32_t value =
-                instruction & 0xFFFFu;
-
-            cpu.gpr[destination] =
+            const uint32_t source =
                 static_cast<uint32_t>(
-                    cpu.gpr[source]
-                ) | value;
+                    cpu.gpr[decoded.rt]
+                );
+
+            const uint32_t immediate =
+                static_cast<uint32_t>(
+                    decoded.immediate
+                ) & 0xFFFFu;
+
+            const uint32_t result =
+                source | immediate;
+
+            cpu.gpr[decoded.ra] = result;
 
             cpu.pc += 4;
 
