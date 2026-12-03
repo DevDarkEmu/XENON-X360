@@ -6,35 +6,35 @@
 
 using namespace Xenon;
 
-static uint32_t makeANDIS(
+static uint32_t makeANDI(
     uint32_t rs,
     uint32_t ra,
     uint32_t uimm
 ) {
     return
-        (29u << 26) |
+        (28u << 26) |
         (rs << 21) |
         (ra << 16) |
         (uimm & 0xFFFFu);
 }
 
-static void testANDISDecoder() {
+static void testANDIDecoder() {
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0x1234);
+        makeANDI(3, 4, 0x1234);
 
     const DecodedInstruction decoded =
         PowerPCDecoder::decode(instruction);
 
-    assert(decoded.type == PowerPCInstructionType::ANDIS);
-    assert(decoded.opcode == 29);
+    assert(decoded.type == PowerPCInstructionType::ANDI);
+    assert(decoded.opcode == 28);
     assert(decoded.rt == 3);
     assert(decoded.ra == 4);
     assert(decoded.immediate == 0x1234);
     assert(decoded.record);
 }
 
-static void testANDISBasic() {
+static void testANDIBasic() {
 
     CpuState cpu{};
     cpu.reset();
@@ -44,51 +44,51 @@ static void testANDISBasic() {
     cpu.gpr[3] = 0xFFFFFFFFu;
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0x1234);
+        makeANDI(3, 4, 0x1234);
 
     const CpuStepResult result =
         interpreter.execute(cpu, instruction);
 
     assert(result == CpuStepResult::Executed);
-    assert(cpu.gpr[4] == 0x12340000u);
+    assert(cpu.gpr[4] == 0x1234u);
     assert(cpu.pc == 4);
 }
 
-static void testANDISMask() {
+static void testANDIMask() {
 
     CpuState cpu{};
     cpu.reset();
 
     PowerPCInterpreter interpreter;
 
-    cpu.gpr[3] = 0xFFFF0000u;
+    cpu.gpr[3] = 0xFFFF00FFu;
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0x00FF);
+        makeANDI(3, 4, 0x00FF);
 
     interpreter.execute(cpu, instruction);
 
-    assert(cpu.gpr[4] == 0x00FF0000u);
+    assert(cpu.gpr[4] == 0x00FFu);
 }
 
-static void testANDISZero() {
+static void testANDIZero() {
 
     CpuState cpu{};
     cpu.reset();
 
     PowerPCInterpreter interpreter;
 
-    cpu.gpr[3] = 0x0000FFFFu;
+    cpu.gpr[3] = 0xFFFFFFFFu;
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0xFFFF);
+        makeANDI(3, 4, 0x0000);
 
     interpreter.execute(cpu, instruction);
 
     assert(cpu.gpr[4] == 0);
 }
 
-static void testANDISCR0() {
+static void testANDICR0Greater() {
 
     CpuState cpu{};
     cpu.reset();
@@ -98,17 +98,17 @@ static void testANDISCR0() {
     cpu.gpr[3] = 0xFFFFFFFFu;
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0x8000);
+        makeANDI(3, 4, 0x8000);
 
     interpreter.execute(cpu, instruction);
 
-    assert(cpu.gpr[4] == 0x80000000u);
+    assert(cpu.gpr[4] == 0x8000u);
 
-    // Resultado negativo: CR0.LT.
-    assert((cpu.cr & 0xF0000000u) == 0x80000000u);
+    // Resultado positivo: CR0.GT.
+    assert((cpu.cr & 0xF0000000u) == 0x40000000u);
 }
 
-static void testANDISCR0Equal() {
+static void testANDICR0Equal() {
 
     CpuState cpu{};
     cpu.reset();
@@ -118,7 +118,7 @@ static void testANDISCR0Equal() {
     cpu.gpr[3] = 0;
 
     const uint32_t instruction =
-        makeANDIS(3, 4, 0xFFFF);
+        makeANDI(3, 4, 0xFFFF);
 
     interpreter.execute(cpu, instruction);
 
@@ -130,12 +130,12 @@ static void testANDISCR0Equal() {
 
 int main() {
 
-    testANDISDecoder();
-    testANDISBasic();
-    testANDISMask();
-    testANDISZero();
-    testANDISCR0();
-    testANDISCR0Equal();
+    testANDIDecoder();
+    testANDIBasic();
+    testANDIMask();
+    testANDIZero();
+    testANDICR0Greater();
+    testANDICR0Equal();
 
     return 0;
 }
