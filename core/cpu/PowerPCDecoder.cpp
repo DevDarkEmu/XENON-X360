@@ -46,6 +46,11 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.type = PowerPCInstructionType::ADDI;
             break;
 
+        // ADDIS: RT = (RA == 0 ? 0 : GPR[RA]) + (SI << 16)
+        case 15:
+            decoded.type = PowerPCInstructionType::ADDIS;
+            break;
+
         // ORI: RA = RS | UIMM
         case 24:
             decoded.type = PowerPCInstructionType::ORI;
