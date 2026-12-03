@@ -46,12 +46,10 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.type = PowerPCInstructionType::ADDI;
             break;
 
-        // ADDIS: RT = (RA == 0 ? 0 : GPR[RA]) + (SI << 16)
         case 15:
             decoded.type = PowerPCInstructionType::ADDIS;
             break;
 
-        // ORI: RA = RS | UIMM
         case 24:
             decoded.type = PowerPCInstructionType::ORI;
             decoded.immediate =
@@ -59,7 +57,6 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
-        // ORIS: RA = RS | (UIMM << 16)
         case 25:
             decoded.type = PowerPCInstructionType::ORIS;
             decoded.immediate =
@@ -67,7 +64,6 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
-        // XORI: RA = RS ^ UIMM
         case 26:
             decoded.type = PowerPCInstructionType::XORI;
             decoded.immediate =
@@ -75,7 +71,6 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
-        // XORIS: RA = RS ^ (UIMM << 16)
         case 27:
             decoded.type = PowerPCInstructionType::XORIS;
             decoded.immediate =
@@ -83,7 +78,6 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = false;
             break;
 
-        // ANDI: RA = RS & UIMM
         case 28:
             decoded.type = PowerPCInstructionType::ANDI;
             decoded.immediate =
@@ -91,7 +85,6 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.record = true;
             break;
 
-        // ANDIS.: RA = RS & (UIMM << 16)
         case 29:
             decoded.type = PowerPCInstructionType::ANDIS;
             decoded.immediate =
@@ -207,6 +200,11 @@ DecodedInstruction PowerPCDecoder::decode(
 
                 case 266:
                     decoded.type = PowerPCInstructionType::ADD;
+                    break;
+
+                // ADDC: XO 10
+                case 10:
+                    decoded.type = PowerPCInstructionType::ADDC;
                     break;
 
                 case 40:
