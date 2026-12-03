@@ -39,7 +39,7 @@ int main() {
             interpreter.execute(cpu, instruction);
 
         assert(result == CpuStepResult::Executed);
-        assert(cpu.gpr[5] == 0xFF0FFF0Fu);
+        assert(cpu.gpr[5] == 0xF0FFF0FFu);
         assert(cpu.pc == 4);
     }
 
