@@ -651,6 +651,49 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // SUBF: RT = GPR[RB] - GPR[RA] (64 bits).
+        case PowerPCInstructionType::SUBF: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t b =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t result =
+                b - a;
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+
+                uint32_t condition = 0;
+
+                if ((result & 0x8000000000000000ULL) != 0) {
+                    condition = 0x8;
+                }
+                else if (result == 0) {
+                    condition = 0x2;
+                }
+                else {
+                    condition = 0x4;
+                }
+
+                const uint32_t so =
+                    (cpu.xer >> 31) & 1u;
+
+                condition |= so;
+
+                cpu.cr =
+                    (cpu.cr & 0x0FFFFFFFu) |
+                    (condition << 28);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::MULLD: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -826,7 +869,6 @@ CpuStepResult PowerPCInterpreter::execute(
         case PowerPCInstructionType::XOR:
         case PowerPCInstructionType::OR:
         case PowerPCInstructionType::ADD:
-        case PowerPCInstructionType::SUBF:
         case PowerPCInstructionType::MULLW:
         case PowerPCInstructionType::SRW:
         case PowerPCInstructionType::SRAW: {
@@ -939,15 +981,6 @@ CpuStepResult PowerPCInterpreter::execute(
                 case PowerPCInstructionType::ADD: {
 
                     result = a + b;
-
-                    cpu.gpr[rt] = result;
-
-                    break;
-                }
-
-                case PowerPCInstructionType::SUBF: {
-
-                    result = b - a;
 
                     cpu.gpr[rt] = result;
 
