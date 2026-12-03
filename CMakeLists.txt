@@ -179,3 +179,8 @@ add_test(NAME XENON_NOR_Tests COMMAND xenon_nor_tests)
 add_executable(xenon_orc_decoder_tests tests/PowerPCORCDecoderTests.cpp)
 target_link_libraries(xenon_orc_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_ORC_Decoder_Tests COMMAND xenon_orc_decoder_tests)
+
+# ORC Runtime
+add_executable(xenon_orc_tests tests/PowerPCORCTests.cpp)
+target_link_libraries(xenon_orc_tests PRIVATE xenon_core)
+add_test(NAME XENON_ORC_Tests COMMAND xenon_orc_tests)
