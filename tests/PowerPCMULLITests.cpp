@@ -77,12 +77,12 @@ int main() {
         assert(cpu.pc == 0x3004);
     }
 
-    // Teste 4: multiplicação com truncamento de 32 bits
+    // Teste 4: resultado completo de 64 bits
     {
         CpuState cpu{};
 
         cpu.pc = 0x4000;
-        cpu.gpr[4] = 0x40000000u;
+        cpu.gpr[4] = 0x40000000ULL;
 
         const uint32_t instruction =
             encodeMULLI(3, 4, 4);
@@ -91,7 +91,7 @@ int main() {
             interpreter.execute(cpu, instruction);
 
         assert(result == CpuStepResult::Executed);
-        assert(cpu.gpr[3] == 0);
+        assert(cpu.gpr[3] == 0x100000000ULL);
         assert(cpu.pc == 0x4004);
     }
 
