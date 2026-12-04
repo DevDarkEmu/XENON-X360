@@ -1,3 +1,4 @@
+
 #include "PowerPCDecoder.h"
 
 #include <cassert>
@@ -23,7 +24,7 @@ int main() {
     assert(decoded.rt == 3);
     assert(decoded.ra == 4);
     assert(decoded.immediate == 10);
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     // MULLI com imediato negativo: -5
     const uint32_t negativeInstruction =
