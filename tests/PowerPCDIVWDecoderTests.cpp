@@ -25,7 +25,7 @@ int main() {
     assert(decoded.ra == 4);
     assert(decoded.rb == 5);
     assert(decoded.xo == 491);
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     // DIVW com o bit Rc ativado
     const uint32_t recordInstruction =
