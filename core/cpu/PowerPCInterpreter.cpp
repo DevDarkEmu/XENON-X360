@@ -700,7 +700,6 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         // ADDC: RT = GPR[RA] + GPR[RB].
-        // Atualiza XER[CA] quando ocorre carry.
         case PowerPCInstructionType::ADDC: {
 
             const uint64_t a =
@@ -734,7 +733,6 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         // ADDE: RT = GPR[RA] + GPR[RB] + XER[CA].
-        // Atualiza XER[CA] com o carry de saída.
         case PowerPCInstructionType::ADDE: {
 
             const uint64_t a =
@@ -780,7 +778,6 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         // ADDZE: RT = GPR[RA] + XER[CA].
-        // Atualiza XER[CA] com o carry de saída.
         case PowerPCInstructionType::ADDZE: {
 
             const uint64_t a =
@@ -794,6 +791,52 @@ CpuStepResult PowerPCInterpreter::execute(
 
             const bool carryOut =
                 result < a;
+
+            cpu.gpr[decoded.rt] = result;
+
+            const uint32_t carryBit =
+                1u << 29;
+
+            cpu.xer =
+                (cpu.xer & ~carryBit) |
+                (carryOut ? carryBit : 0u);
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        // ADDME: RT = GPR[RA] + XER[CA] - 1.
+        // Atualiza XER[CA] com o carry de saída.
+        case PowerPCInstructionType::ADDME: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t carryIn =
+                (cpu.xer >> 29) & 1u;
+
+            const uint64_t minusOne =
+                std::numeric_limits<uint64_t>::max();
+
+            const uint64_t partialResult =
+                a + minusOne;
+
+            const bool carryAB =
+                partialResult < a;
+
+            const uint64_t result =
+                partialResult + carryIn;
+
+            const bool carryInOverflow =
+                result < partialResult;
+
+            const bool carryOut =
+                carryAB || carryInOverflow;
 
             cpu.gpr[decoded.rt] = result;
 
