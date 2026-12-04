@@ -60,6 +60,18 @@ enum class PowerPCInstructionType {
     SUBFE,
     SUBFZE,
 
+    LWZ,
+    LBZ,
+    LBZU,
+    LHZ,
+    LHZU,
+
+    STW,
+    STB,
+    STBU,
+    STH,
+    STHU,
+
     UnknownInstruction
 };
 
@@ -75,7 +87,16 @@ struct DecodedInstruction {
 
     int32_t immediate = 0;
 
+    uint32_t bf = 0;
+    uint32_t bo = 0;
+    uint32_t bi = 0;
+
+    int32_t branchDisplacement = 0;
+
+    bool absolute = false;
+    bool link = false;
     bool record = false;
+    bool compare64 = false;
     bool supported = false;
 };
 
