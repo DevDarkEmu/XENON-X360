@@ -932,6 +932,48 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // SUBFE: RT = GPR[RB] - GPR[RA] - (1 - XER[CA]).
+        // XER[CA] = 1 quando não ocorre empréstimo.
+        case PowerPCInstructionType::SUBFE: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t b =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t carryIn =
+                (cpu.xer >> 29) & 1u;
+
+            const uint64_t borrowIn =
+                1u - carryIn;
+
+            const uint64_t result =
+                b - a - borrowIn;
+
+            const bool carryOut =
+                (borrowIn == 0)
+                ? (b >= a)
+                : (b > a);
+
+            cpu.gpr[decoded.rt] = result;
+
+            const uint32_t carryBit =
+                1u << 29;
+
+            cpu.xer =
+                (cpu.xer & ~carryBit) |
+                (carryOut ? carryBit : 0u);
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::MULLD: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
