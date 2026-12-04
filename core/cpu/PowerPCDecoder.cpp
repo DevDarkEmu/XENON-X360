@@ -227,6 +227,11 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::SUBFC;
                     break;
 
+                // SUBFE: XO 136
+                case 136:
+                    decoded.type = PowerPCInstructionType::SUBFE;
+                    break;
+
                 case 40:
                     decoded.type = PowerPCInstructionType::SUBF;
                     break;
