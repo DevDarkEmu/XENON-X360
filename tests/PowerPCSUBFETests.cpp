@@ -33,7 +33,6 @@ static uint32_t makeSUBFE(
 
 // CA = 1: RT = RB - RA.
 bool testSUBFEWithoutBorrowIn() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -54,7 +53,6 @@ bool testSUBFEWithoutBorrowIn() {
 
 // CA = 0: RT = RB - RA - 1.
 bool testSUBFEWithBorrowIn() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -75,7 +73,6 @@ bool testSUBFEWithBorrowIn() {
 
 // RB == RA e CA = 1: resultado zero.
 bool testSUBFEEqualWithoutBorrowIn() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -95,7 +92,6 @@ bool testSUBFEEqualWithoutBorrowIn() {
 
 // RB == RA e CA = 0: resultado UINT64_MAX.
 bool testSUBFEEqualWithBorrowIn() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -107,8 +103,7 @@ bool testSUBFEEqualWithBorrowIn() {
         interpreter.execute(cpu, makeSUBFE(3, 4, 5));
 
     CHECK(result == CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] ==
-          std::numeric_limits<uint64_t>::max());
+    CHECK(cpu.gpr[3] == std::numeric_limits<uint64_t>::max());
     CHECK(((cpu.xer >> 29) & 1u) == 0u);
 
     return true;
@@ -116,7 +111,6 @@ bool testSUBFEEqualWithBorrowIn() {
 
 // RB < RA: deve ocorrer empréstimo.
 bool testSUBFEWithBorrowOut() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -128,7 +122,12 @@ bool testSUBFEWithBorrowOut() {
         interpreter.execute(cpu, makeSUBFE(3, 4, 5));
 
     CHECK(result == CpuStepResult::Executed);
-    CHECK(cpu.gpr[3] == 10u - 30u);
+
+    CHECK(
+        cpu.gpr[3] ==
+        (uint64_t{10} - uint64_t{30})
+    );
+
     CHECK(((cpu.xer >> 29) & 1u) == 0u);
 
     return true;
@@ -136,7 +135,6 @@ bool testSUBFEWithBorrowOut() {
 
 // Os outros bits do XER devem ser preservados.
 bool testSUBFEPreservesOtherXerBits() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -157,7 +155,6 @@ bool testSUBFEPreservesOtherXerBits() {
 
 // Rc = 1: resultado positivo atualiza CR0.
 bool testSUBFECr0Positive() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -177,7 +174,6 @@ bool testSUBFECr0Positive() {
 
 // Rc = 1: resultado zero atualiza CR0.
 bool testSUBFECr0Zero() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -197,7 +193,6 @@ bool testSUBFECr0Zero() {
 
 // Rc = 1: resultado negativo atualiza CR0.
 bool testSUBFECr0Negative() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -217,7 +212,6 @@ bool testSUBFECr0Negative() {
 
 // Rc = 0: CR deve permanecer inalterado.
 bool testSUBFEPreservesCrWithoutRecord() {
-
     CpuState cpu{};
     PowerPCInterpreter interpreter;
 
@@ -238,7 +232,6 @@ bool testSUBFEPreservesCrWithoutRecord() {
 }
 
 int main() {
-
     if (!testSUBFEWithoutBorrowIn()) return 1;
     if (!testSUBFEWithBorrowIn()) return 1;
     if (!testSUBFEEqualWithoutBorrowIn()) return 1;
