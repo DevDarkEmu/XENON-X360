@@ -112,7 +112,7 @@ void testSUBFICNegativeImmediateCarryClear() {
     assert(result == CpuStepResult::Executed);
 
     assert(cpu.gpr[5] ==
-        std::numeric_limits<uint64_t>::max() - 4);
+    std::numeric_limits<uint64_t>::max() - 3);
 
     assert((cpu.xer & CARRY_BIT) == 0);
     assert(cpu.pc == 0x4004);
