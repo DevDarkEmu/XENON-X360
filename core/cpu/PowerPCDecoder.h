@@ -59,7 +59,7 @@ enum class PowerPCInstructionType {
     SUBFC,
     SUBFE,
     SUBFZE,
-    SUBFM,
+    SUBFME,
 
     LWZ,
     LBZ,
