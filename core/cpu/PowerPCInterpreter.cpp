@@ -162,26 +162,23 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // MULLI: RT = GPR[RA] * SignExtend(SIMM).
         case PowerPCInstructionType::MULLI: {
 
-            const int32_t a =
-                static_cast<int32_t>(
-                    static_cast<uint32_t>(cpu.gpr[decoded.ra])
-                );
+            const uint64_t a = cpu.gpr[decoded.ra];
 
-            const int32_t immediate = decoded.immediate;
+            const int64_t signedImmediate =
+                static_cast<int64_t>(decoded.immediate);
 
-            const int64_t product =
-                static_cast<int64_t>(a) *
-                static_cast<int64_t>(immediate);
+            const uint64_t immediate =
+                static_cast<uint64_t>(signedImmediate);
 
-            const int32_t result =
-                static_cast<int32_t>(static_cast<uint32_t>(product));
+            const uint64_t result = a * immediate;
 
-            cpu.gpr[decoded.rt] =
-                static_cast<uint64_t>(static_cast<int64_t>(result));
+            cpu.gpr[decoded.rt] = result;
 
             cpu.pc += 4;
+
             return CpuStepResult::Executed;
         }
 
