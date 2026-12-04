@@ -325,3 +325,9 @@ add_test(NAME XENON_ADDME_Tests COMMAND xenon_addme_tests)
 add_executable(xenon_subfc_decoder_tests tests/PowerPCSUBFCDecoderTests.cpp)
 target_link_libraries(xenon_subfc_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFC_Decoder_Tests COMMAND xenon_subfc_decoder_tests)
+
+
+# SUBFC Runtime
+add_executable(xenon_subfc_tests tests/PowerPCSUBFCTests.cpp)
+target_link_libraries(xenon_subfc_tests PRIVATE xenon_core)
+add_test(NAME XENON_SUBFC_Tests COMMAND xenon_subfc_tests)
