@@ -30,41 +30,37 @@ enum class PowerPCInstructionType {
     SLW,
     AND,
     ANDC,
+    OR,
+    XOR,
     NAND,
     NOR,
     ORC,
     EQV,
-    XOR,
-    OR,
+
+    MULLD,
+    MULHW,
+    MULHWU,
+    MULLW,
+
+    DIVW,
+    DIVWU,
+
+    SRW,
+    SRAW,
+    SRAWI,
+
     ADD,
     ADDC,
     ADDE,
     ADDZE,
     ADDME,
+
     SUBF,
     SUBFC,
     SUBFE,
-    MULLW,
-    MULHW,
-    MULHWU,
-    MULLD,
-    SRW,
-    SRAW,
-    SRAWI,
-    DIVW,
-    DIVWU,
+    SUBFZE,
 
-    LWZ,
-    LBZ,
-    LBZU,
-    LHZ,
-    LHZU,
-
-    STW,
-    STB,
-    STBU,
-    STH,
-    STHU
+    UnknownInstruction
 };
 
 struct DecodedInstruction {
@@ -77,28 +73,15 @@ struct DecodedInstruction {
     uint32_t rb = 0;
     uint32_t xo = 0;
 
-    uint32_t bo = 0;
-    uint32_t bi = 0;
-    uint32_t bf = 0;
-
     int32_t immediate = 0;
-    int32_t branchDisplacement = 0;
 
-    bool absolute = false;
-    bool link = false;
     bool record = false;
-    bool compare64 = false;
-
-    bool supported() const {
-        return type != PowerPCInstructionType::Unknown;
-    }
+    bool supported = false;
 };
 
 class PowerPCDecoder {
 public:
-    static DecodedInstruction decode(
-        uint32_t instruction
-    );
+    static DecodedInstruction decode(uint32_t instruction);
 };
 
 }
