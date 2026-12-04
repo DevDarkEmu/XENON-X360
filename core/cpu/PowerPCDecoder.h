@@ -9,6 +9,7 @@ enum class PowerPCInstructionType {
 
     ADDI,
     ADDIS,
+    SUBFIC,
     MULLI,
     ORI,
     ORIS,
