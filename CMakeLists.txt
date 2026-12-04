@@ -77,7 +77,7 @@ add_test(NAME XENON_MULHW_Tests COMMAND xenon_mulhw_tests)
 
 # MULHWU Decoder
 add_executable(xenon_mulhwu_decoder_tests tests/PowerPCMULHWUDecoderTests.cpp)
-target_link_libraries(xenon_core PRIVATE xenon_core)
+target_link_libraries(xenon_mulhwu_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULHWU_Decoder_Tests COMMAND xenon_mulhwu_decoder_tests)
 
 # MULHWU Runtime
