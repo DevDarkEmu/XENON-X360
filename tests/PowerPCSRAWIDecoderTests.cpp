@@ -27,7 +27,7 @@ int main() {
     assert(decoded.ra == 3);
     assert(decoded.rb == 5);
 
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     std::cout << "SRAWI Decoder Tests passed!\n";
 
