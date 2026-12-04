@@ -30,7 +30,7 @@ bool testSUBFCRecognition() {
     CHECK(decoded.rb == 5);
     CHECK(decoded.xo == 8);
     CHECK(decoded.record == false);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
@@ -54,7 +54,7 @@ bool testSUBFCRecordRecognition() {
     CHECK(decoded.rb == 9);
     CHECK(decoded.xo == 8);
     CHECK(decoded.record == true);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
