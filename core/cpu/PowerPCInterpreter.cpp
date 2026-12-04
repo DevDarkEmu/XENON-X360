@@ -105,6 +105,33 @@ CpuStepResult PowerPCInterpreter::execute(
 
     switch (decoded.type) {
 
+        // SUBFIC: RT = SignExtend(SIMM) - RA.
+        case PowerPCInstructionType::SUBFIC: {
+
+            const uint64_t a = cpu.gpr[decoded.ra];
+
+            const int64_t signedImmediate =
+                static_cast<int64_t>(decoded.immediate);
+
+            const uint64_t immediate =
+                static_cast<uint64_t>(signedImmediate);
+
+            const uint64_t result = immediate - a;
+
+            const bool carryOut = immediate >= a;
+
+            cpu.gpr[decoded.rt] = result;
+
+            const uint32_t carryBit = 1u << 29;
+
+            cpu.xer = (cpu.xer & ~carryBit) |
+                (carryOut ? carryBit : 0u);
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::ADDI: {
 
             const uint32_t base =
