@@ -811,7 +811,6 @@ CpuStepResult PowerPCInterpreter::execute(
         }
 
         // ADDME: RT = GPR[RA] + XER[CA] - 1.
-        // Atualiza XER[CA] com o carry de saída.
         case PowerPCInstructionType::ADDME: {
 
             const uint64_t a =
@@ -892,6 +891,40 @@ CpuStepResult PowerPCInterpreter::execute(
                 cpu.cr =
                     (cpu.cr & 0x0FFFFFFFu) |
                     (condition << 28);
+            }
+
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        // SUBFC: RT = GPR[RB] - GPR[RA].
+        // XER[CA] = 1 quando não ocorre empréstimo.
+        case PowerPCInstructionType::SUBFC: {
+
+            const uint64_t a =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t b =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t result =
+                b - a;
+
+            const bool carryOut =
+                b >= a;
+
+            cpu.gpr[decoded.rt] = result;
+
+            const uint32_t carryBit =
+                1u << 29;
+
+            cpu.xer =
+                (cpu.xer & ~carryBit) |
+                (carryOut ? carryBit : 0u);
+
+            if (decoded.record) {
+                updateCr0_64(result);
             }
 
             cpu.pc += 4;
