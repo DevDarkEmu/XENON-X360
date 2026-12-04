@@ -35,7 +35,7 @@ bool testMULHWDecode() {
     CHECK(decoded.rb == 4);
     CHECK(decoded.xo == 75);
     CHECK(decoded.record == false);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
