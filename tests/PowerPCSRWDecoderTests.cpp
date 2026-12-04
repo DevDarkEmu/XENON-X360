@@ -25,7 +25,7 @@ int main() {
     assert(decoded.ra == 4);
     assert(decoded.rb == 5);
     assert(decoded.xo == 536);
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     // SRW com o bit Rc ativado
     const uint32_t recordInstruction =
