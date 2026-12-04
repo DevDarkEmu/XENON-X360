@@ -25,7 +25,7 @@ int main() {
     assert(decoded.ra == 4);
     assert(decoded.rb == 5);
     assert(decoded.xo == 235);
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     // MULLW com o bit Rc ativado
     const uint32_t recordInstruction =
