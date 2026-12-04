@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <iostream>
 
 #include "PowerPCDecoder.h"
@@ -31,7 +32,7 @@ bool testMULLDDecode() {
     CHECK(decoded.rb == 4);
     CHECK(decoded.xo == 233);
     CHECK(decoded.record == false);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
