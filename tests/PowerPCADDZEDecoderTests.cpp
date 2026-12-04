@@ -28,7 +28,7 @@ bool testADDZERecognition() {
     CHECK(decoded.ra == 4);
     CHECK(decoded.xo == 202);
     CHECK(decoded.record == false);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
@@ -50,7 +50,7 @@ bool testADDEZRecordRecognition() {
     CHECK(decoded.ra == 8);
     CHECK(decoded.xo == 202);
     CHECK(decoded.record == true);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
