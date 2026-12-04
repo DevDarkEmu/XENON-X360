@@ -43,6 +43,7 @@ enum class PowerPCInstructionType {
     ADDME,
     SUBF,
     SUBFC,
+    SUBFE,
     MULLW,
     MULHW,
     MULHWU,
