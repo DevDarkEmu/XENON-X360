@@ -25,7 +25,7 @@ int main() {
     assert(decoded.rt == 4);
     assert(decoded.ra == 3);
     assert(decoded.rb == 5);
-    assert(decoded.supported());
+    assert(decoded.supported);
 
     std::cout << "AND Decoder Tests passed!\n";
 
