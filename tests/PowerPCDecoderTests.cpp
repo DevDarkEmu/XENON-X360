@@ -33,7 +33,7 @@ bool testDecodeAddi() {
     CHECK(decoded.rt == 3);
     CHECK(decoded.ra == 4);
     CHECK(decoded.immediate == 42);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
@@ -300,7 +300,7 @@ bool testDecodeUnknown() {
     CHECK(decoded.type ==
         Xenon::PowerPCInstructionType::Unknown);
 
-    CHECK(!decoded.supported());
+    CHECK(!decoded.supported);
 
     return true;
 }
