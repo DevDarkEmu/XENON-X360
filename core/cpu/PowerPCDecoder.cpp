@@ -26,6 +26,12 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.type = PowerPCInstructionType::MULLI;
             break;
 
+        // SUBFIC: opcode 8
+        case 8:
+            decoded.type = PowerPCInstructionType::SUBFIC;
+            decoded.record = false;
+            break;
+
         case 10:
             decoded.type = PowerPCInstructionType::CMPLI;
             decoded.bf = (instruction >> 23) & 0x07;
