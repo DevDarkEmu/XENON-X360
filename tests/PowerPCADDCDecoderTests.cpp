@@ -37,7 +37,7 @@ bool testADDCRecognition() {
     CHECK(decoded.rb == 5);
     CHECK(decoded.xo == 10);
     CHECK(decoded.record == false);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
@@ -67,7 +67,7 @@ bool testADDCRecordRecognition() {
     CHECK(decoded.rb == 8);
     CHECK(decoded.xo == 10);
     CHECK(decoded.record == true);
-    CHECK(decoded.supported());
+    CHECK(decoded.supported);
 
     return true;
 }
