@@ -232,6 +232,11 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::SUBFE;
                     break;
 
+                // SUBFZE: XO 200
+                case 200:
+                    decoded.type = PowerPCInstructionType::SUBFZE;
+                    break;
+
                 case 40:
                     decoded.type = PowerPCInstructionType::SUBF;
                     break;
@@ -322,6 +327,9 @@ DecodedInstruction PowerPCDecoder::decode(
         default:
             break;
     }
+
+    decoded.supported =
+        decoded.type != PowerPCInstructionType::Unknown;
 
     return decoded;
 }
