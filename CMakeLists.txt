@@ -320,12 +320,10 @@ add_executable(xenon_addme_tests tests/PowerPCADMETests.cpp)
 target_link_libraries(xenon_addme_tests PRIVATE xenon_core)
 add_test(NAME XENON_ADDME_Tests COMMAND xenon_addme_tests)
 
-
 # SUBFC Decoder
 add_executable(xenon_subfc_decoder_tests tests/PowerPCSUBFCDecoderTests.cpp)
 target_link_libraries(xenon_subfc_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFC_Decoder_Tests COMMAND xenon_subfc_decoder_tests)
-
 
 # SUBFC Runtime
 add_executable(xenon_subfc_tests tests/PowerPCSUBFCTests.cpp)
@@ -341,3 +339,8 @@ add_test(NAME XENON_SUBFE_Decoder_Tests COMMAND xenon_subfe_decoder_tests)
 add_executable(xenon_subfe_tests tests/PowerPCSUBFETests.cpp)
 target_link_libraries(xenon_subfe_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFE_Tests COMMAND xenon_subfe_tests)
+
+# SUBFZE Decoder
+add_executable(xenon_subfze_decoder_tests tests/PowerPCSUBFZEDecoderTests.cpp)
+target_link_libraries(xenon_subfze_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_SUBFZE_Decoder_Tests COMMAND xenon_subfze_decoder_tests)
