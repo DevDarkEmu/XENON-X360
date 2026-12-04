@@ -361,3 +361,8 @@ add_test(NAME XENON_SUBFME_Decoder_Tests COMMAND xenon_subfme_decoder_tests)
 add_executable(xenon_subfme_tests tests/PowerPCSUBFMETests.cpp)
 target_link_libraries(xenon_subfme_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFME_Tests COMMAND xenon_subfme_tests)
+
+# SUBFIC Decoder
+add_executable(xenon_subfic_decoder_tests tests/PowerPCSUBFICDecoderTests.cpp)
+target_link_libraries(xenon_subfic_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_SUBFIC_Decoder_Tests COMMAND xenon_subfic_decoder_tests)
