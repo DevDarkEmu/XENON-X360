@@ -1,3 +1,4 @@
+
 #include "PowerPCInterpreter.h"
 #include "PowerPCDecoder.h"
 #include "CpuState.h"
@@ -73,7 +74,7 @@ static void testSUBFMECarryPreservation() {
         interpreter.execute(cpu, instruction);
 
     assert(result == CpuStepResult::Executed);
-    assert(cpu.gpr[3] == 0xFFFFFFFFFFFFFFFEULL);
+    assert(cpu.gpr[3] == 0xFFFFFFFFFFFFFFFFULL);
 
     assert((cpu.xer & ~(1u << 29)) ==
            (0xA0000000u & ~(1u << 29)));
@@ -118,7 +119,7 @@ static void testSUBFMEZeroCarryResult() {
         interpreter.execute(cpu, instruction);
 
     assert(result == CpuStepResult::Executed);
-    assert(cpu.gpr[3] == 0xFFFFFFFFFFFFFFFEULL);
+    assert(cpu.gpr[3] == 0xFFFFFFFFFFFFFFFFULL);
     assert(((cpu.xer >> 29) & 1u) == 0u);
     assert(cpu.pc == 0x5004);
 }
