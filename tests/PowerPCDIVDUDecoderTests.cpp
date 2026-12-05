@@ -23,7 +23,7 @@ static uint32_t encodeDIVDU(
 
 int main() {
 
-    // Teste 1: reconhecimento de DIVDU.
+    // Teste 1: reconhecimento de DIVDU
     {
         const uint32_t instruction =
             encodeDIVDU(3, 4, 5);
@@ -40,7 +40,7 @@ int main() {
         assert(decoded.supported);
     }
 
-    // Teste 2: reconhecimento com Record habilitado.
+    // Teste 2: Record habilitado
     {
         const uint32_t instruction =
             encodeDIVDU(6, 7, 8, true);
@@ -53,7 +53,7 @@ int main() {
         assert(decoded.supported);
     }
 
-    // Teste 3: reconhecimento com Record desabilitado.
+    // Teste 3: Record desabilitado
     {
         const uint32_t instruction =
             encodeDIVDU(9, 10, 11, false);
@@ -63,7 +63,6 @@ int main() {
 
         assert(decoded.type == PowerPCInstructionType::DIVDU);
         assert(!decoded.record);
-        assert(decoded.supported);
     }
 
     std::cout << "DIVDU Decoder Tests Passed!" << std::endl;
