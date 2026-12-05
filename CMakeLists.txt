@@ -409,3 +409,8 @@ add_test(NAME XENON_SUBFIC_Decoder_Tests COMMAND xenon_subfic_decoder_tests)
 add_executable(xenon_subfic_tests tests/PowerPCSUBFICTests.cpp)
 target_link_libraries(xenon_subfic_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFIC_Tests COMMAND xenon_subfic_tests)
+
+# CNTLZW Runtime
+add_executable(xenon_cntlzw_runtime_tests tests/PowerPCNTLZWTests.cpp)
+target_link_libraries(xenon_cntlzw_runtime_tests PRIVATE xenon_core)
+add_test(NAME XENON_CNTLZW_Runtime_Tests COMMAND xenon_cntlzw_runtime_tests)
