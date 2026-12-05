@@ -419,3 +419,9 @@ add_test(NAME XENON_CNTLZW_Runtime_Tests COMMAND xenon_cntlzw_runtime_tests)
 add_executable(xenon_cntlzd_decoder_tests tests/PowerPCNTLZDDecoderTests.cpp)
 target_link_libraries(xenon_cntlzd_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_CNTLZD_Decoder_Tests COMMAND xenon_cntlzd_decoder_tests)
+
+
+# CNTLZD Runtime
+add_executable(xenon_cntlzd_runtime_tests tests/PowerPCNTLZDTests.cpp)
+target_link_libraries(xenon_cntlzd_runtime_tests PRIVATE xenon_core)
+add_test(NAME XENON_CNTLZD_Runtime_Tests COMMAND xenon_cntlzd_runtime_tests)
