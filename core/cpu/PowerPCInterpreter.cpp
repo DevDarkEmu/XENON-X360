@@ -842,6 +842,38 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // DIVD: divisão de 64 bits com sinal.
+        case PowerPCInstructionType::DIVD: {
+
+            const int64_t dividend =
+                static_cast<int64_t>(cpu.gpr[decoded.ra]);
+
+            const int64_t divisor =
+                static_cast<int64_t>(cpu.gpr[decoded.rb]);
+
+            int64_t result = 0;
+
+            const bool divideByZero = divisor == 0;
+
+            const bool overflow =
+                dividend == std::numeric_limits<int64_t>::min() &&
+                divisor == -1;
+
+            if (!divideByZero && !overflow) {
+                result = dividend / divisor;
+            }
+
+            cpu.gpr[decoded.rt] =
+                static_cast<uint64_t>(result);
+
+            if (decoded.record) {
+                updateCr0_64(static_cast<uint64_t>(result));
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SRAWI: {
 
             const uint32_t source =
