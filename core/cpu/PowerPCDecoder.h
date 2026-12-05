@@ -53,6 +53,7 @@ enum class PowerPCInstructionType {
     SRAWI,
     CNTLZW,
     CNTLZD,
+    EXTSW,
 
     ADD,
     ADDC,
