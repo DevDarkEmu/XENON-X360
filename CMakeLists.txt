@@ -132,13 +132,18 @@ add_test(NAME XENON_DIVD_Decoder_Tests COMMAND xenon_divd_decoder_tests)
 
 # DIVD Runtime
 add_executable(xenon_divd_runtime_tests tests/PowerPCDIVDTests.cpp)
-target_link_libraries(xenon_divd_runtime_tests PRIVATE xenon_core)
+target_link_libraries(xenon_core PRIVATE xenon_core)
 add_test(NAME XENON_DIVD_Runtime_Tests COMMAND xenon_divd_runtime_tests)
 
 # DIVDU Decoder
 add_executable(xenon_divdu_decoder_tests tests/PowerPCDIVDUDecoderTests.cpp)
 target_link_libraries(xenon_divdu_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVDU_Decoder_Tests COMMAND xenon_divdu_decoder_tests)
+
+# NEG Decoder
+add_executable(xenon_neg_decoder_tests tests/PowerPCNEGDecoderTests.cpp)
+target_link_libraries(xenon_neg_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_NEG_Decoder_Tests COMMAND xenon_neg_decoder_tests)
 
 # DIVDU Runtime
 add_executable(xenon_divdu_runtime_tests tests/PowerPCDIVDUTests.cpp)
@@ -370,12 +375,10 @@ add_executable(xenon_subfze_decoder_tests tests/PowerPCSUBFZEDecoderTests.cpp)
 target_link_libraries(xenon_subfze_decoder_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFZE_Decoder_Tests COMMAND xenon_subfze_decoder_tests)
 
-
 # SUBFZE Runtime
 add_executable(xenon_subfze_tests tests/PowerPCSUBFZETests.cpp)
 target_link_libraries(xenon_subfze_tests PRIVATE xenon_core)
 add_test(NAME XENON_SUBFZE_Tests COMMAND xenon_subfze_tests)
-
 
 # SUBFME Decoder
 add_executable(xenon_subfme_decoder_tests tests/PowerPCSUBFMEDecoderTests.cpp)
