@@ -135,6 +135,11 @@ add_executable(xenon_divd_runtime_tests tests/PowerPCDIVDTests.cpp)
 target_link_libraries(xenon_divd_runtime_tests PRIVATE xenon_core)
 add_test(NAME XENON_DIVD_Runtime_Tests COMMAND xenon_divd_runtime_tests)
 
+# DIVDU Decoder
+add_executable(xenon_divdu_decoder_tests tests/PowerPCDIVDUDecoderTests.cpp)
+target_link_libraries(xenon_divdu_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_DIVDU_Decoder_Tests COMMAND xenon_divdu_decoder_tests)
+
 # SRW Decoder
 add_executable(xenon_srw_decoder_tests tests/PowerPCSRWDecoderTests.cpp)
 target_link_libraries(xenon_srw_decoder_tests PRIVATE xenon_core)
