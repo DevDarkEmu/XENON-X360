@@ -992,6 +992,35 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // CNTLZD: conta os zeros à esquerda de uma doubleword de 64 bits.
+        case PowerPCInstructionType::CNTLZD: {
+
+            const uint64_t source = cpu.gpr[decoded.rt];
+
+            uint32_t result = 0;
+
+            if (source == 0) {
+                result = 64;
+            }
+            else {
+                uint64_t value = source;
+
+                while ((value & 0x8000000000000000ULL) == 0) {
+                    ++result;
+                    value <<= 1;
+                }
+            }
+
+            cpu.gpr[decoded.ra] = result;
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::ANDC:
