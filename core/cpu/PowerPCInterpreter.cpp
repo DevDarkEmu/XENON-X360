@@ -962,6 +962,36 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // CNTLZW: conta os zeros à esquerda de uma palavra de 32 bits.
+        case PowerPCInstructionType::CNTLZW: {
+
+            const uint32_t source =
+                static_cast<uint32_t>(cpu.gpr[decoded.rt]);
+
+            uint32_t result = 0;
+
+            if (source == 0) {
+                result = 32;
+            }
+            else {
+                uint32_t value = source;
+
+                while ((value & 0x80000000u) == 0) {
+                    ++result;
+                    value <<= 1;
+                }
+            }
+
+            cpu.gpr[decoded.ra] = result;
+
+            if (decoded.record) {
+                updateCr0(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::ANDC:
