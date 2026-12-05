@@ -295,6 +295,10 @@ DecodedInstruction PowerPCDecoder::decode(
                 case 457:
                     decoded.type = PowerPCInstructionType::DIVDU;
                     break;
+
+                case 104:
+                    decoded.type = PowerPCInstructionType::NEG;
+                    break;
                 
                 default:
                     break;
