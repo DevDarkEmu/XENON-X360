@@ -1021,6 +1021,30 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // EXTSW: estende o sinal de uma palavra de 32 bits para 64 bits.
+        case PowerPCInstructionType::EXTSW: {
+
+            const uint32_t source =
+                static_cast<uint32_t>(cpu.gpr[decoded.rt]);
+
+            const int64_t signedResult =
+                static_cast<int64_t>(
+                    static_cast<int32_t>(source)
+                );
+
+            const uint64_t result =
+                static_cast<uint64_t>(signedResult);
+
+            cpu.gpr[decoded.ra] = result;
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SLW:
         case PowerPCInstructionType::AND:
         case PowerPCInstructionType::ANDC:
