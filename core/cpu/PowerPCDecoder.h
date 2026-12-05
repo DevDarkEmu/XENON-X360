@@ -46,6 +46,7 @@ enum class PowerPCInstructionType {
     DIVW,
     DIVWU,
     DIVD,
+    DIVDU,
 
     SRW,
     SRAW,
