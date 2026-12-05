@@ -172,6 +172,10 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::SLW;
                     break;
 
+                case 26:
+                    decoded.type = PowerPCInstructionType::CNTLZW;
+                    break;
+
                 case 28:
                     decoded.type = PowerPCInstructionType::AND;
                     break;
@@ -290,7 +294,7 @@ DecodedInstruction PowerPCDecoder::decode(
 
                 case 489:
                     decoded.type = PowerPCInstructionType::DIVD;
-                    break; 
+                    break;
 
                 case 457:
                     decoded.type = PowerPCInstructionType::DIVDU;
@@ -299,7 +303,7 @@ DecodedInstruction PowerPCDecoder::decode(
                 case 104:
                     decoded.type = PowerPCInstructionType::NEG;
                     break;
-                
+
                 default:
                     break;
             }
