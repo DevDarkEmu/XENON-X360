@@ -874,6 +874,30 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // DIVDU: divisão de 64 bits sem sinal.
+        case PowerPCInstructionType::DIVDU: {
+
+            const uint64_t dividend =
+                cpu.gpr[decoded.ra];
+
+            const uint64_t divisor =
+                cpu.gpr[decoded.rb];
+
+            const uint64_t result =
+                (divisor == 0)
+                ? 0
+                : dividend / divisor;
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::SRAWI: {
 
             const uint32_t source =
