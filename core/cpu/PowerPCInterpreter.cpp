@@ -985,10 +985,30 @@ CpuStepResult PowerPCInterpreter::execute(
                     break;
                 }
 
+                // MULLW: multiplica palavras de 32 bits com sinal
+                // e estende o resultado para 64 bits.
                 case PowerPCInstructionType::MULLW: {
 
-                    result = a * b;
-                    cpu.gpr[rt] = result;
+                    const int64_t signedA =
+                        static_cast<int32_t>(a);
+
+                    const int64_t signedB =
+                        static_cast<int32_t>(b);
+
+                    const int64_t product = signedA * signedB;
+
+                    const int32_t wordResult =
+                        static_cast<int32_t>(
+                            static_cast<uint32_t>(product)
+                        );
+
+                    result = static_cast<uint32_t>(wordResult);
+
+                    cpu.gpr[rt] =
+                        static_cast<uint64_t>(
+                            static_cast<int64_t>(wordResult)
+                        );
+
                     break;
                 }
 
