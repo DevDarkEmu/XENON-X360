@@ -100,6 +100,11 @@ add_executable(xenon_mullw_tests tests/PowerPCMULLWDecoderTests.cpp)
 target_link_libraries(xenon_mullw_tests PRIVATE xenon_core)
 add_test(NAME XENON_MULLW_Tests COMMAND xenon_mullw_tests)
 
+# MULLW Runtime
+add_executable(xenon_mullw_runtime_tests tests/PowerPCMULLWTests.cpp)
+target_link_libraries(xenon_mullw_runtime_tests PRIVATE xenon_core)
+add_test(NAME XENON_MULLW_Runtime_Tests COMMAND xenon_mullw_runtime_tests)
+
 # DIVW Decoder
 add_executable(xenon_divw_decoder_tests tests/PowerPCDIVWDecoderTests.cpp)
 target_link_libraries(xenon_divw_decoder_tests PRIVATE xenon_core)
