@@ -754,6 +754,23 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
+        // NEG: RT = -GPR[RA].
+        case PowerPCInstructionType::NEG: {
+
+            const uint64_t a = cpu.gpr[decoded.ra];
+
+            const uint64_t result = 0u - a;
+
+            cpu.gpr[decoded.rt] = result;
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
         case PowerPCInstructionType::MULLD: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
