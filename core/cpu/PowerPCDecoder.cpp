@@ -172,12 +172,16 @@ DecodedInstruction PowerPCDecoder::decode(
                     decoded.type = PowerPCInstructionType::SLW;
                     break;
 
-                case 58:
-                    decoded.type = PowerPCInstructionType::CNTLZD;
-                    break; 
-
                 case 26:
                     decoded.type = PowerPCInstructionType::CNTLZW;
+                    break;
+               
+                case 58:
+                    decoded.type = PowerPCInstructionType::CNTLZD;
+                    break;
+
+                case 986:
+                    decoded.type = PowerPCInstructionType::EXTSW;
                     break;
 
                 case 28:
