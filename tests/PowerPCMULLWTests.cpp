@@ -58,7 +58,7 @@ int main() {
         );
 
         assert(result == CpuStepResult::Executed);
-        assert(cpu.gpr[3] == 0xFFFFFFE2u);
+        assert(cpu.gpr[3] == 0xFFFFFFFFFFFFFFE2ULL);
         assert(cpu.pc == 0x2004);
     }
 
