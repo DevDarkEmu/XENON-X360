@@ -624,23 +624,7 @@ CpuStepResult PowerPCInterpreter::execute(
             cpu.gpr[decoded.rt] = result;
 
             if (decoded.record) {
-
-                uint32_t condition = 0;
-
-                if ((result & 0x8000000000000000ULL) != 0) {
-                    condition = 0x8;
-                }
-                else if (result == 0) {
-                    condition = 0x2;
-                }
-                else {
-                    condition = 0x4;
-                }
-
-                const uint32_t so = (cpu.xer >> 31) & 1u;
-                condition |= so;
-
-                cpu.cr = (cpu.cr & 0x0FFFFFFFu) | (condition << 28);
+                updateCr0_64(result);
             }
 
             cpu.pc += 4;
@@ -753,7 +737,6 @@ CpuStepResult PowerPCInterpreter::execute(
         case PowerPCInstructionType::NEG: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
-
             const uint64_t result = 0u - a;
 
             cpu.gpr[decoded.rt] = result;
@@ -775,23 +758,7 @@ CpuStepResult PowerPCInterpreter::execute(
             cpu.gpr[decoded.rt] = result;
 
             if (decoded.record) {
-
-                uint32_t condition = 0;
-
-                if ((result & 0x8000000000000000ULL) != 0) {
-                    condition = 0x8;
-                }
-                else if (result == 0) {
-                    condition = 0x2;
-                }
-                else {
-                    condition = 0x4;
-                }
-
-                const uint32_t so = (cpu.xer >> 31) & 1u;
-                condition |= so;
-
-                cpu.cr = (cpu.cr & 0x0FFFFFFFu) | (condition << 28);
+                updateCr0_64(result);
             }
 
             cpu.pc += 4;
@@ -887,16 +854,11 @@ CpuStepResult PowerPCInterpreter::execute(
 
         case PowerPCInstructionType::DIVDU: {
 
-            const uint64_t dividend =
-                cpu.gpr[decoded.ra];
-
-            const uint64_t divisor =
-                cpu.gpr[decoded.rb];
+            const uint64_t dividend = cpu.gpr[decoded.ra];
+            const uint64_t divisor = cpu.gpr[decoded.rb];
 
             const uint64_t result =
-                (divisor == 0)
-                ? 0
-                : dividend / divisor;
+                (divisor == 0) ? 0 : dividend / divisor;
 
             cpu.gpr[decoded.rt] = result;
 
@@ -1058,7 +1020,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // EXTSB: estende o sinal de um byte de 8 bits para 64 bits.
         case PowerPCInstructionType::EXTSB: {
 
             const uint8_t source =
@@ -1364,6 +1325,26 @@ CpuStepResult PowerPCInterpreter::execute(
             }
 
             cpu.gpr[rt] = value;
+            cpu.pc += 4;
+
+            return CpuStepResult::Executed;
+        }
+
+        case PowerPCInstructionType::LWZU: {
+
+            if (ra == 0 || ra == rt) {
+                return CpuStepResult::UnsupportedInstruction;
+            }
+
+            uint32_t value = 0;
+
+            if (!memory.read32(address, value)) {
+                return CpuStepResult::MemoryAccessError;
+            }
+
+            cpu.gpr[rt] = static_cast<uint64_t>(value);
+            cpu.gpr[ra] = address;
+
             cpu.pc += 4;
 
             return CpuStepResult::Executed;
