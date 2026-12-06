@@ -54,6 +54,7 @@ enum class PowerPCInstructionType {
     CNTLZW,
     CNTLZD,
     EXTSW,
+    EXTSH,
 
     ADD,
     ADDC,
