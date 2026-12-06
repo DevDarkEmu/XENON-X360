@@ -434,3 +434,8 @@ add_test(NAME XENON_EXTSW_Decoder_Tests COMMAND xenon_extsw_decoder_tests)
 add_executable(xenon_extsw_runtime_tests tests/PowerPCEXTSWTests.cpp)
 target_link_libraries(xenon_extsw_runtime_tests PRIVATE xenon_core)
 add_test(NAME XENON_EXTSW_Runtime_Tests COMMAND xenon_extsw_runtime_tests)
+
+# EXTSH Decoder
+add_executable(xenon_extsh_decoder_tests tests/PowerPCEXTSHDecoderTests.cpp)
+target_link_libraries(xenon_extsh_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_EXTSH_Decoder_Tests COMMAND xenon_extsh_decoder_tests)
