@@ -71,6 +71,7 @@ enum class PowerPCInstructionType {
     NEG,
 
     LWZ,
+    LWZU,
     LBZ,
     LBZU,
     LHZ,
