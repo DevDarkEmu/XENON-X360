@@ -105,7 +105,6 @@ CpuStepResult PowerPCInterpreter::execute(
 
     switch (decoded.type) {
 
-        // SUBFIC: RT = SignExtend(SIMM) - RA.
         case PowerPCInstructionType::SUBFIC: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -162,7 +161,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // MULLI: RT = GPR[RA] * SignExtend(SIMM).
         case PowerPCInstructionType::MULLI: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -700,7 +698,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // SUBFZE: RT = ~GPR[RA] + XER[CA].
         case PowerPCInstructionType::SUBFZE: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -726,7 +723,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // SUBFME: RT = ~GPR[RA] - 1 + XER[CA].
         case PowerPCInstructionType::SUBFME: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -754,7 +750,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // NEG: RT = -GPR[RA].
         case PowerPCInstructionType::NEG: {
 
             const uint64_t a = cpu.gpr[decoded.ra];
@@ -859,7 +854,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // DIVD: divisão de 64 bits com sinal.
         case PowerPCInstructionType::DIVD: {
 
             const int64_t dividend =
@@ -891,7 +885,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // DIVDU: divisão de 64 bits sem sinal.
         case PowerPCInstructionType::DIVDU: {
 
             const uint64_t dividend =
@@ -962,7 +955,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // CNTLZW: conta os zeros à esquerda de uma palavra de 32 bits.
         case PowerPCInstructionType::CNTLZW: {
 
             const uint32_t source =
@@ -992,7 +984,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // CNTLZD: conta os zeros à esquerda de uma doubleword de 64 bits.
         case PowerPCInstructionType::CNTLZD: {
 
             const uint64_t source = cpu.gpr[decoded.rt];
@@ -1021,7 +1012,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // EXTSW: estende o sinal de uma palavra de 32 bits para 64 bits.
         case PowerPCInstructionType::EXTSW: {
 
             const uint32_t source =
@@ -1045,7 +1035,6 @@ CpuStepResult PowerPCInterpreter::execute(
             return CpuStepResult::Executed;
         }
 
-        // EXTSH: estende o sinal de um halfword de 16 bits para 64 bits.
         case PowerPCInstructionType::EXTSH: {
 
             const uint16_t source =
@@ -1054,6 +1043,30 @@ CpuStepResult PowerPCInterpreter::execute(
             const int64_t signedResult =
                 static_cast<int64_t>(
                     static_cast<int16_t>(source)
+                );
+
+            const uint64_t result =
+                static_cast<uint64_t>(signedResult);
+
+            cpu.gpr[decoded.ra] = result;
+
+            if (decoded.record) {
+                updateCr0_64(result);
+            }
+
+            cpu.pc += 4;
+            return CpuStepResult::Executed;
+        }
+
+        // EXTSB: estende o sinal de um byte de 8 bits para 64 bits.
+        case PowerPCInstructionType::EXTSB: {
+
+            const uint8_t source =
+                static_cast<uint8_t>(cpu.gpr[decoded.rt]);
+
+            const int64_t signedResult =
+                static_cast<int64_t>(
+                    static_cast<int8_t>(source)
                 );
 
             const uint64_t result =
@@ -1165,8 +1178,6 @@ CpuStepResult PowerPCInterpreter::execute(
                     break;
                 }
 
-                // MULLW: multiplica palavras de 32 bits com sinal
-                // e estende o resultado para 64 bits.
                 case PowerPCInstructionType::MULLW: {
 
                     const int64_t signedA =
@@ -1321,7 +1332,6 @@ CpuStepResult PowerPCInterpreter::execute(
     }
 }
 
-// Execução de instruções que utilizam memória.
 CpuStepResult PowerPCInterpreter::execute(
     CpuState& cpu,
     Memory& memory,
