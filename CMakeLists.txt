@@ -464,3 +464,8 @@ add_test(NAME XENON_LWZ_Decoder_Tests COMMAND xenon_lwz_decoder_tests)
 add_executable(xenon_lwz_runtime_tests tests/PowerPCLWZTests.cpp)
 target_link_libraries(xenon_lwz_runtime_tests PRIVATE xenon_core)
 add_test(NAME XENON_LWZ_Runtime_Tests COMMAND xenon_lwz_runtime_tests)
+
+# LWZU Decoder
+add_executable(xenon_lwzu_decoder_tests tests/PowerPCLWZUDecoderTests.cpp)
+target_link_libraries(xenon_lwzu_decoder_tests PRIVATE xenon_core)
+add_test(NAME XENON_LWZU_Decoder_Tests COMMAND xenon_lwzu_decoder_tests)
