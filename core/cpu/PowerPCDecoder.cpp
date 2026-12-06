@@ -331,6 +331,10 @@ DecodedInstruction PowerPCDecoder::decode(
             decoded.type = PowerPCInstructionType::LWZ;
             break;
 
+       case 33:
+           decoded.type = PowerPCInstructionType::LWZU;
+           break; 
+
         case 34:
             decoded.type = PowerPCInstructionType::LBZ;
             break;
