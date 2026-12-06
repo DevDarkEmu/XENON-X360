@@ -188,6 +188,10 @@ DecodedInstruction PowerPCDecoder::decode(
                    decoded.type = PowerPCInstructionType::EXTSH;
                    break; 
 
+                case 954:
+                    decoded.type = PowerPCInstructionType::EXTSB;
+                    break;
+
                 case 28:
                     decoded.type = PowerPCInstructionType::AND;
                     break;
